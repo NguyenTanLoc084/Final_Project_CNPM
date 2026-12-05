@@ -1,1 +1,90 @@
-{% extends 'layout.html' %}{% block crumb %}Đăng ký giải{% endblock %}{% block content %}<div class="page-heading"><p class="eyebrow">{{ event.name }}</p><h1>Chốt đội hình · {{ team.name }}</h1><p>Chọn đúng 5 người đánh chính và tối đa {{ event.reserve_max }} dự bị. Một người chỉ được chọn một cột.</p></div><section class="panel"><form method="post">{{ csrf_field() }}<div class="table-scroll"><table><thead><tr><th>Tuyển thủ</th><th>MSSV</th><th>Đánh chính</th><th>Dự bị</th></tr></thead><tbody>{% for m in members %}<tr><td><b>{{ m.ign }}</b><small>{{ m.full_name }}</small></td><td>{{ m.code }}</td><td><input type="checkbox" name="starters" value="{{ m.id }}" aria-label="Chọn {{ m.ign }} đánh chính" data-roster="{{ m.id }}"></td><td><input type="checkbox" name="reserves" value="{{ m.id }}" aria-label="Chọn {{ m.ign }} dự bị" data-roster="{{ m.id }}"></td></tr>{% endfor %}</tbody></table></div><p class="muted" id="roster-count">Chọn đội hình trước khi gửi.</p><button class="btn">Gửi hồ sơ đến BTC</button></form></section>{% endblock %}
+{% extends 'layout.html' %}
+{% from 'components/macros.html' import icon %}
+
+{% block title %}Đăng ký {{ event.name }} · ARENA{% endblock %}
+{% block breadcrumb %}
+  {{ icon('chevron-right', 14) }}
+  <a href="{{ url_for('event.detail', eid=event.id) }}">{{ event.name }}</a>
+  {{ icon('chevron-right', 14) }}
+  <span class="crumb-current">Đăng ký đội hình</span>
+{% endblock %}
+
+{% block scripts %}
+  <script defer src="{{ url_for('static', filename='js/forms.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div class="page-head-main">
+    <h1>Đăng ký đội hình · {{ team.name }}</h1>
+    <p class="page-head-sub">{{ event.name }} · Chọn đúng 5 đánh chính và tối đa {{ event.reserve_max }} dự bị.</p>
+  </div>
+  <div class="page-head-actions">
+    <a class="btn secondary" href="{{ url_for('event.detail', eid=event.id) }}">{{ icon('arrow-left', 15) }} Về giải đấu</a>
+  </div>
+</div>
+
+<section class="panel">
+  <form class="form-stack" method="post" id="roster-form" data-reserve-max="{{ event.reserve_max }}" data-confirm="Gửi hồ sơ đội hình này đến Ban tổ chức xét duyệt?">
+    {{ csrf_field() }}
+
+    <div class="roster-sticky-head">
+      <strong id="roster-count" class="tabular" aria-live="polite">Chính 0/5 · Dự bị 0/{{ event.reserve_max }}</strong>
+      <span class="muted">Mỗi sinh viên chỉ giữ chỗ ở một đội trong cùng giải.</span>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Tuyển thủ</th>
+            <th>MSSV</th>
+            <th>Vị trí đăng ký</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in members %}
+          <tr data-member-row="{{ m.id }}">
+            <td>
+              <strong>{{ m.ign }}</strong>
+              <small>{{ m.full_name }}</small>
+              {# Giữ đúng tên trường starters / reserves để tương thích máy chủ và test #}
+              <input type="checkbox" name="starters" value="{{ m.id }}" hidden>
+              <input type="checkbox" name="reserves" value="{{ m.id }}" hidden>
+            </td>
+            <td><code>{{ m.code }}</code></td>
+            <td>
+              <div class="roster-choice" role="radiogroup" aria-label="Vai trò của {{ m.ign }}">
+                <label class="is-none">
+                  <input type="radio" name="role_{{ m.id }}" value="none" checked>
+                  Không chọn
+                </label>
+                <label>
+                  <input type="radio" name="role_{{ m.id }}" value="starter">
+                  Chính
+                </label>
+                {% if event.reserve_max > 0 %}
+                <label>
+                  <input type="radio" name="role_{{ m.id }}" value="reserve">
+                  Dự bị
+                </label>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="3" class="muted">Đội chưa có đủ thành viên đã chấp nhận lời mời.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn" id="roster-submit">Gửi hồ sơ đến BTC</button>
+      <a class="btn secondary" href="{{ url_for('team.mine') }}">Quay lại đội</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

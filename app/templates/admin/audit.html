@@ -1,11 +1,16 @@
 {% extends 'layout.html' %}
+
 {% block title %}Nhật ký hệ thống · ARENA{% endblock %}
 {% block crumb %}Nhật ký{% endblock %}
+
 {% block content %}
-<div class="page-heading">
-  <h1>Nhật ký hệ thống</h1>
-  <p>Lịch sử thao tác chỉ đọc, ghi cùng giao dịch dữ liệu (giờ Việt Nam).</p>
+<div class="page-head">
+  <div class="page-head-main">
+    <h1>Nhật ký hệ thống</h1>
+    <p class="page-head-sub">Lịch sử thao tác chỉ đọc, ghi cùng giao dịch dữ liệu (50 dòng/trang, giờ Việt Nam).</p>
+  </div>
 </div>
+
 <section class="panel">
   <form class="inline-form" method="get" action="{{ url_for('admin.logs') }}">
     <label>Lọc theo hành động
@@ -16,11 +21,12 @@
         {% endfor %}
       </select>
     </label>
-    <button class="btn secondary small">Lọc</button>
+    <button type="submit" class="btn secondary small">Áp dụng</button>
     {% if selected_action %}
-    <a class="link-btn" href="{{ url_for('admin.logs') }}">Xóa lọc</a>
+    <a class="link-btn" href="{{ url_for('admin.logs') }}">Xóa bộ lọc</a>
     {% endif %}
   </form>
+
   <div class="table-scroll">
     <table>
       <thead>
@@ -35,10 +41,10 @@
       <tbody>
         {% for log in logs %}
         <tr>
-          <td>{{ log.created|timevn }}</td>
-          <td>{{ log.username }}</td>
+          <td class="tabular">{{ log.created|timevn }}</td>
+          <td><strong>{{ log.username }}</strong></td>
           <td><code>{{ log.action }}</code></td>
-          <td>{{ log.entity }}</td>
+          <td class="tabular">{{ log.entity }}</td>
           <td>{{ log.detail or '—' }}</td>
         </tr>
         {% else %}
@@ -49,6 +55,7 @@
       </tbody>
     </table>
   </div>
+
   <div class="actions">
     {% if page > 1 %}
     <a class="btn secondary small" href="{{ url_for('admin.logs', page=page-1, action=selected_action or None) }}">Trang trước</a>

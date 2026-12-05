@@ -1,1 +1,46 @@
-<div class="table-scroll"><table><thead><tr><th>Hạng</th><th>Đội tuyển</th><th>Thắng</th><th>Thua</th><th>Điểm</th><th>Hiệu số ván</th>{% if event.status=='finished' %}<th>Tiền thưởng</th>{% endif %}</tr></thead><tbody>{% for s in standings %}<tr><td><span class="rank rank-{{ s.rank }}">{{ s.rank or '—' }}</span></td><td><b>{{ s.name }}</b></td><td>{{ s.wins }}</td><td>{{ s.losses }}</td><td>{{ s.points if event.format=='roundrobin' else '—' }}</td><td>{{ '%+d'|format(s.diff) }}</td>{% if event.status=='finished' %}<td>{{ s.amount|money }}</td>{% endif %}</tr>{% else %}<tr><td colspan="7" class="muted">Chưa có đội được duyệt.</td></tr>{% endfor %}</tbody></table></div>
+{% from 'components/macros.html' import avatar %}
+<div class="table-scroll">
+  <table data-sortable>
+    <thead>
+      <tr>
+        <th class="sortable" data-sort-type="num">Hạng</th>
+        <th class="sortable">Đội tuyển</th>
+        <th class="num sortable" data-sort-type="num">Thắng</th>
+        <th class="num sortable" data-sort-type="num">Thua</th>
+        <th class="num sortable" data-sort-type="num">Điểm</th>
+        <th class="num sortable" data-sort-type="num">Hiệu số ván</th>
+        {% if event.status == 'finished' %}
+        <th class="num sortable" data-sort-type="num">Tiền thưởng</th>
+        {% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in standings %}
+      <tr>
+        <td data-sort-val="{{ s.rank or 999 }}">
+          <span class="rank-num {{ 'rank-1' if s.rank == 1 }}">{{ s.rank or '—' }}</span>
+        </td>
+        <td data-sort-val="{{ s.name }}">
+          <div class="team-cell">
+            {{ avatar(s.name, s.tag, 'sm') }}
+            <strong>{{ s.name }}</strong>
+          </div>
+        </td>
+        <td class="num" data-sort-val="{{ s.wins }}">{{ s.wins }}</td>
+        <td class="num" data-sort-val="{{ s.losses }}">{{ s.losses }}</td>
+        <td class="num" data-sort-val="{{ s.points if event.format == 'roundrobin' else -1 }}">
+          {{ s.points if event.format == 'roundrobin' else '—' }}
+        </td>
+        <td class="num" data-sort-val="{{ s.diff }}">{{ '%+d'|format(s.diff) }}</td>
+        {% if event.status == 'finished' %}
+        <td class="num money-gold" data-sort-val="{{ s.amount }}">{{ s.amount|money }}</td>
+        {% endif %}
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="7" class="muted">Chưa có đội tuyển được duyệt.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

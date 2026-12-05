@@ -1,126 +1,204 @@
 {% extends 'layout.html' %}
+{% from 'components/macros.html' import icon %}
+
 {% block title %}Quản trị · ARENA{% endblock %}
 {% block crumb %}Quản trị{% endblock %}
+
 {% block content %}
-<div class="page-heading">
-  <h1>Quản trị hệ thống</h1>
-  <p>Quản lý tài khoản, xem ma trận phân quyền và danh mục Khoa, Lớp, Tướng.</p>
+<div class="page-head">
+  <div class="page-head-main">
+    <h1>Quản trị hệ thống</h1>
+    <p class="page-head-sub">Quản lý tài khoản, ma trận phân quyền và danh mục Khoa, Lớp, Tướng.</p>
+  </div>
 </div>
-<section class="panel" id="users">
-  <h2>Tài khoản</h2>
-  <div class="table-scroll">
-    <table>
-      <thead>
-        <tr>
-          <th>Tên đăng nhập</th>
-          <th>Thông tin</th>
-          <th>Vai trò và trạng thái</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for u in users %}
-        <tr>
-          <td><strong>{{ u.username }}</strong></td>
-          <td>{{ u.full_name or 'Nhân sự hệ thống' }}</td>
-          <td>
-            <form class="inline-form compact" method="post" action="{{ url_for('admin.user', uid=u.id) }}" data-confirm="Lưu thay đổi vai trò/trạng thái cho tài khoản {{ u.username }}?">
+
+<div data-tabs>
+  <div class="tab-bar" role="tablist" aria-label="Phân mục quản trị">
+    <button type="button" class="tab-btn" role="tab" data-tab="users" aria-selected="true" aria-controls="users">Tài khoản ({{ users|length }})</button>
+    <button type="button" class="tab-btn" role="tab" data-tab="permissions" aria-selected="false" aria-controls="permissions">Phân quyền</button>
+    <button type="button" class="tab-btn" role="tab" data-tab="catalog" aria-selected="false" aria-controls="catalog">Danh mục</button>
+  </div>
+
+  {# TAB 1: TÀI KHOẢN (UI29) #}
+  <section class="tab-panel" id="users" role="tabpanel">
+    <section class="panel">
+      <div class="filter-toolbar">
+        <div class="search-box">
+          {{ icon('search', 15) }}
+          <label class="sr-only" for="user-search">Tìm tài khoản</label>
+          <input id="user-search" type="search" placeholder="Tìm tên đăng nhập hoặc họ tên…">
+        </div>
+        <span id="user-count" class="muted" aria-live="polite">{{ users|length }} tài khoản</span>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Tên đăng nhập</th>
+              <th>Họ tên / Nhóm</th>
+              <th>Vai trò và trạng thái</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in users %}
+            <tr data-user-search="{{ (u.username ~ ' ' ~ (u.full_name or 'Nhân sự hệ thống'))|lower }}">
+              <td><strong>{{ u.username }}</strong></td>
+              <td>{{ u.full_name or 'Nhân sự hệ thống' }}</td>
+              <td>
+                <form class="inline-form compact" method="post" action="{{ url_for('admin.user', uid=u.id) }}" data-confirm="Lưu thay đổi vai trò/trạng thái cho tài khoản {{ u.username }}?">
+                  {{ csrf_field() }}
+                  <select name="role" aria-label="Vai trò {{ u.username }}">
+                    {% for role in roles %}
+                    <option value="{{ role }}" {{ 'selected' if role == u.role }}>{{ labels[role] }}</option>
+                    {% endfor %}
+                  </select>
+                  <select name="active" aria-label="Trạng thái {{ u.username }}">
+                    <option value="1" {{ 'selected' if u.active }}>Hoạt động</option>
+                    <option value="0" {{ 'selected' if not u.active }}>Bị khóa</option>
+                  </select>
+                  <button type="submit" class="btn secondary small">Lưu</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div id="user-search-empty" class="empty" hidden>
+        <h3>Không tìm thấy tài khoản</h3>
+        <p>Thử nhập tên đăng nhập hoặc họ tên khác.</p>
+      </div>
+    </section>
+  </section>
+
+  {# TAB 2: PHÂN QUYỀN (UI30) #}
+  <section class="tab-panel" id="permissions" role="tabpanel" hidden>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Phân quyền theo vai trò</h2>
+        <span class="muted">Chỉ đọc · nguồn <code>role_permissions</code></span>
+      </div>
+      <p class="muted">Tách biệt vai trò vận hành: Quản trị viên quản lý tài khoản và danh mục, không mặc định có quyền tạo giải hay nhập kết quả thi đấu.</p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Quyền chức năng</th>
+              <th>Phạm vi cho phép</th>
+              {% for role in roles %}
+              <th class="center">{{ labels[role] }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for code, title, desc in permission_meta %}
+            <tr>
+              <td><strong>{{ title }}</strong><small><code>{{ code }}</code></small></td>
+              <td>{{ desc }}</td>
+              {% for role in roles %}
+              <td class="center">
+                {% if code in role_perms.get(role, ()) %}
+                <span class="perm-yes" aria-label="Có quyền">{{ icon('check', 14) }}</span>
+                {% else %}
+                <span class="perm-no" aria-label="Không có quyền">—</span>
+                {% endif %}
+              </td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+
+  {# TAB 3: DANH MỤC KHOA / LỚP / TƯỚNG #}
+  <section class="tab-panel" id="catalog" role="tabpanel" hidden>
+    <div class="two-cols">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Danh mục tướng</h2>
+          <span class="muted">{{ heroes|length }} tướng</span>
+        </div>
+        <form class="inline-form" method="post" action="{{ url_for('admin.catalog') }}">
+          {{ csrf_field() }}
+          <input type="hidden" name="kind" value="hero">
+          <label>Tên tướng mới
+            <input name="name" required maxlength="100" placeholder="Ví dụ: Murad">
+          </label>
+          <button type="submit" class="btn small">Thêm</button>
+        </form>
+        <div>
+          {% for h in heroes %}
+          <div class="list-row">
+            <span>
+              <strong>{{ h.name }}</strong>
+              {% if not h.active %}<small class="muted">Ngừng chọn</small>{% endif %}
+            </span>
+            <form method="post" action="{{ url_for('admin.hero', hid=h.id) }}" data-confirm="Đổi trạng thái sử dụng của tướng {{ h.name }}?">
               {{ csrf_field() }}
-              <select name="role" aria-label="Vai trò {{ u.username }}">
-                {% for role in roles %}
-                <option value="{{ role }}" {{ 'selected' if role == u.role }}>{{ labels[role] }}</option>
+              <button type="submit" class="link-btn">{{ 'Ngừng chọn' if h.active else 'Kích hoạt lại' }}</button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Khoa và lớp sinh hoạt</h2>
+          <span class="muted">{{ colleges|length }} khoa · {{ classes|length }} lớp</span>
+        </div>
+        <form class="inline-form" method="post" action="{{ url_for('admin.catalog') }}">
+          {{ csrf_field() }}
+          <input type="hidden" name="kind" value="college">
+          <label>Tên khoa mới
+            <input name="name" required maxlength="100" placeholder="Ví dụ: Toán - Tin học">
+          </label>
+          <button type="submit" class="btn secondary small">Thêm khoa</button>
+        </form>
+        <hr>
+        <form class="form-stack" method="post" action="{{ url_for('admin.catalog') }}">
+          {{ csrf_field() }}
+          <input type="hidden" name="kind" value="class">
+          <div class="form-grid">
+            <label>Thuộc khoa
+              <select name="college_id">
+                {% for c in colleges %}
+                <option value="{{ c.id }}">{{ c.name }}</option>
                 {% endfor %}
               </select>
-              <select name="active" aria-label="Trạng thái {{ u.username }}">
-                <option value="1" {{ 'selected' if u.active }}>Hoạt động</option>
-                <option value="0" {{ 'selected' if not u.active }}>Bị khóa</option>
-              </select>
-              <button class="btn secondary small">Lưu</button>
-            </form>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</section>
-<section class="panel" id="permissions">
-  <h2>Phân quyền theo vai trò</h2>
-  <p class="muted">Ma trận chỉ đọc lấy từ bảng <code>role_permissions</code>. Quản trị viên không mặc định có quyền điều hành giải hay nhập kết quả.</p>
-  <div class="table-scroll">
-    <table>
-      <thead>
-        <tr>
-          <th>Quyền chức năng</th>
-          <th>Phạm vi cho phép</th>
-          {% for role in roles %}
-          <th class="center">{{ labels[role] }}</th>
-          {% endfor %}
-        </tr>
-      </thead>
-      <tbody>
-        {% for code, title, desc in permission_meta %}
-        <tr>
-          <td><strong>{{ title }}</strong><small class="muted">{{ code }}</small></td>
-          <td>{{ desc }}</td>
-          {% for role in roles %}
-          <td class="center">
-            {% if code in role_perms.get(role, ()) %}
-            <span class="perm-yes" aria-label="Có quyền">Có</span>
-            {% else %}
-            <span class="perm-no" aria-label="Không có quyền">—</span>
-            {% endif %}
-          </td>
-          {% endfor %}
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</section>
-<div class="two-cols" id="catalog">
-  <section class="panel">
-    <h2>Danh mục tướng</h2>
-    <form class="inline-form" method="post" action="{{ url_for('admin.catalog') }}">
-      {{ csrf_field() }}
-      <input type="hidden" name="kind" value="hero">
-      <label>Tên tướng<input name="name" required maxlength="100"></label>
-      <button class="btn small">Thêm</button>
-    </form>
-    {% for h in heroes %}
-    <div class="list-row">
-      <span>{{ h.name }} {% if not h.active %}<small class="muted">(ngừng chọn)</small>{% endif %}</span>
-      <form method="post" action="{{ url_for('admin.hero', hid=h.id) }}" data-confirm="Đổi trạng thái sử dụng của tướng {{ h.name }}?">
-        {{ csrf_field() }}
-        <button class="link-btn">{{ 'Ngừng chọn' if h.active else 'Cho phép chọn lại' }}</button>
-      </form>
+            </label>
+            <label>Tên lớp mới
+              <input name="name" required maxlength="100" placeholder="Ví dụ: CNTT K51">
+            </label>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn secondary small">Thêm lớp</button>
+          </div>
+        </form>
+        <hr>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Lớp</th>
+                <th>Khoa</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in classes %}
+              <tr>
+                <td><strong>{{ c.name }}</strong></td>
+                <td>{{ c.college }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
-    {% endfor %}
-  </section>
-  <section class="panel">
-    <h2>Khoa và lớp</h2>
-    <form method="post" action="{{ url_for('admin.catalog') }}">
-      {{ csrf_field() }}
-      <input type="hidden" name="kind" value="college">
-      <label>Tên khoa mới<input name="name" required maxlength="100"></label>
-      <button class="btn secondary small">Thêm khoa</button>
-    </form>
-    <hr>
-    <form method="post" action="{{ url_for('admin.catalog') }}">
-      {{ csrf_field() }}
-      <input type="hidden" name="kind" value="class">
-      <label>Khoa
-        <select name="college_id">
-          {% for c in colleges %}
-          <option value="{{ c.id }}">{{ c.name }}</option>
-          {% endfor %}
-        </select>
-      </label>
-      <label>Tên lớp mới<input name="name" required maxlength="100"></label>
-      <button class="btn secondary small">Thêm lớp</button>
-    </form>
-    {% for c in classes %}
-    <p class="muted">{{ c.name }} · {{ c.college }}</p>
-    {% endfor %}
   </section>
 </div>
 {% endblock %}

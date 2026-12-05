@@ -1,19 +1,27 @@
 {% extends 'layout.html' %}
+{% from 'components/macros.html' import icon, avatar, empty_state %}
+
 {% block title %}Danh sách đội tuyển · ARENA{% endblock %}
 {% block crumb %}Đội tuyển{% endblock %}
+
 {% block content %}
-<div class="page-heading">
-  <h1>Danh sách đội tuyển</h1>
-  <p>Tra cứu các đội đang hoạt động, đội trưởng và giải đấu tham dự.</p>
-</div>
-<section class="panel">
-  <div class="section-heading">
-    <label class="search-label">
-      <span class="sr-only">Tìm tên đội tuyển</span>
-      <input id="team-search" type="search" placeholder="Tìm tên đội hoặc tên viết tắt…">
-    </label>
-    <span id="team-count" class="muted">{{ teams|length }} đội tuyển</span>
+<div class="page-head">
+  <div class="page-head-main">
+    <h1>Danh sách đội tuyển</h1>
+    <p class="page-head-sub">Các đội đang hoạt động trong hệ thống, đội trưởng và giải đấu đang tham dự.</p>
   </div>
+</div>
+
+<section class="panel">
+  <div class="filter-toolbar">
+    <div class="search-box">
+      {{ icon('search', 15) }}
+      <label class="sr-only" for="team-search">Tìm tên đội tuyển</label>
+      <input id="team-search" type="search" placeholder="Tìm tên đội hoặc viết tắt…">
+    </div>
+    <span id="team-count" class="muted" aria-live="polite">{{ teams|length }} đội tuyển</span>
+  </div>
+
   {% if teams %}
   <div class="table-scroll">
     <table>
@@ -31,7 +39,7 @@
         <tr data-team-name="{{ (t.name + ' ' + t.tag)|lower }}">
           <td>
             <div class="team-cell">
-              <span class="team-avatar {{ t.name|team_color }}">{{ t.tag[:3] }}</span>
+              {{ avatar(t.name, t.tag, 'md') }}
               <strong>{{ t.name }}</strong>
             </div>
           </td>
@@ -53,12 +61,12 @@
       </tbody>
     </table>
   </div>
-  <p id="team-search-empty" class="empty" hidden>Không tìm thấy đội tuyển khớp từ khóa.</p>
-  {% else %}
-  <div class="empty">
-    <h3>Chưa có đội tuyển nào</h3>
-    <p>Sinh viên có thể đăng nhập và tạo đội đầu tiên tại mục Đội của tôi.</p>
+  <div id="team-search-empty" class="empty" hidden>
+    <h3>Không tìm thấy đội tuyển</h3>
+    <p>Không có đội nào khớp từ khóa bạn nhập.</p>
   </div>
+  {% else %}
+    {{ empty_state('Chưa có đội tuyển nào', 'Sinh viên đăng nhập và vào mục Đội của tôi để thành lập đội đầu tiên.', 'users') }}
   {% endif %}
 </section>
 {% endblock %}

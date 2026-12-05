@@ -61,7 +61,7 @@ def assigned():
 @bp.get("/matches/<int:mid>")
 def detail(mid):
     m = query(
-        """SELECT m.*,a.name a_name,b.name b_name,e.name event_name,e.status event_status,r.name round_name
+        """SELECT m.*,a.name a_name,a.tag a_tag,b.name b_name,b.tag b_tag,e.name event_name,e.status event_status,r.name round_name
     FROM matches m JOIN events e ON e.id=m.event_id JOIN rounds r ON r.id=m.round_id LEFT JOIN teams a ON a.id=m.team_a LEFT JOIN teams b ON b.id=m.team_b WHERE m.id=?""",
         (mid,),
         one=True,

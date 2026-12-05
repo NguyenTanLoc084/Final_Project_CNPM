@@ -1,1 +1,75 @@
-{% extends 'layout.html' %}{% block crumb %}Báo cáo giải đấu{% endblock %}{% block content %}<div class="page-heading"><p class="eyebrow">BÁO CÁO {{ 'CHUNG CUỘC' if event.status=='finished' else 'TẠM THỜI' }}</p><h1>{{ event.name }}</h1><p>{{ labels[event.format] }} · {{ labels[event.status] }}</p><div class="actions no-print"><a class="btn" href="{{ url_for('report.export',eid=event.id) }}">Tải bảng kết quả CSV</a><button class="btn secondary" data-print>In / Lưu thành PDF</button><a class="btn ghost" href="{{ url_for('event.detail',eid=event.id) }}">← Về giải đấu</a></div></div><section class="panel"><div class="section-heading"><h2>Bảng xếp hạng</h2><span>Tổng thưởng đã chốt: <b>{{ total|money }}</b></span></div>{% include 'public/_standings.html' %}</section><section class="panel"><h2>Chỉ số tuyển thủ</h2><p class="muted">KDA = (tổng Kills + tổng Assists) / max(1, tổng Deaths). Tổng hợp từ các ván đã lưu; không lấy trung bình KDA từng ván.</p><div class="table-scroll"><table><thead><tr><th>Tuyển thủ</th><th>Đội</th><th>Ván</th><th>K / D / A</th><th>KDA</th></tr></thead><tbody>{% for p in players %}<tr><td><b>{{ p.ign }}</b></td><td>{{ p.team_name }}</td><td>{{ p.games }}</td><td>{{ p.kills }} / {{ p.deaths }} / {{ p.assists }}</td><td><span class="kda">{{ '%.2f'|format(p.kda) }}</span></td></tr>{% else %}<tr><td colspan="5">Chưa có số liệu.</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}
+{% extends 'layout.html' %}
+{% from 'components/macros.html' import icon, badge %}
+
+{% block title %}Báo cáo · {{ event.name }} · ARENA{% endblock %}
+{% block breadcrumb %}
+  {{ icon('chevron-right', 14) }}
+  <a href="{{ url_for('event.detail', eid=event.id) }}">{{ event.name }}</a>
+  {{ icon('chevron-right', 14) }}
+  <span class="crumb-current">Báo cáo</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div class="page-head-main">
+    <div class="page-head-title">
+      <h1>{{ event.name }}</h1>
+      {{ badge('finished' if event.status == 'finished' else 'pending', 'Chung cuộc' if event.status == 'finished' else 'Tạm thời') }}
+    </div>
+    <p class="page-head-sub">{{ labels[event.format] }} · {{ labels[event.status] }}</p>
+  </div>
+  <div class="page-head-actions no-print">
+    <a class="btn" href="{{ url_for('report.export', eid=event.id) }}">{{ icon('download', 15) }} Xuất CSV</a>
+    <button type="button" class="btn secondary" data-print>{{ icon('printer', 15) }} In / Lưu PDF</button>
+    <a class="btn ghost" href="{{ url_for('event.detail', eid=event.id) }}">{{ icon('arrow-left', 15) }} Về giải đấu</a>
+  </div>
+</div>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Bảng xếp hạng</h2>
+    <span>Tổng thưởng đã chốt: <strong class="money-gold">{{ total|money }}</strong></span>
+  </div>
+  {% include 'public/_standings.html' %}
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Thống kê KDA tuyển thủ</h2>
+    <span class="muted">{{ players|length }} tuyển thủ</span>
+  </div>
+  <p class="muted">KDA tổng = (ΣKills + ΣAssists) / max(1, ΣDeaths), tính trực tiếp từ dữ liệu gốc của tất cả ván đấu.</p>
+  <div class="table-scroll">
+    <table data-sortable>
+      <thead>
+        <tr>
+          <th class="sortable">Tuyển thủ</th>
+          <th class="sortable">Đội</th>
+          <th class="num sortable" data-sort-type="num">Ván</th>
+          <th class="num sortable" data-sort-type="num">Kills</th>
+          <th class="num sortable" data-sort-type="num">Deaths</th>
+          <th class="num sortable" data-sort-type="num">Assists</th>
+          <th class="num sortable" data-sort-type="num">KDA</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in players %}
+        <tr>
+          <td data-sort-val="{{ p.ign }}"><strong>{{ p.ign }}</strong></td>
+          <td data-sort-val="{{ p.team_name }}">{{ p.team_name }}</td>
+          <td class="num" data-sort-val="{{ p.games }}">{{ p.games }}</td>
+          <td class="num" data-sort-val="{{ p.kills }}">{{ p.kills }}</td>
+          <td class="num" data-sort-val="{{ p.deaths }}">{{ p.deaths }}</td>
+          <td class="num" data-sort-val="{{ p.assists }}">{{ p.assists }}</td>
+          <td class="num kda-val" data-sort-val="{{ p.kda }}">{{ '%.2f'|format(p.kda) }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" class="muted">Chưa có số liệu ván đấu.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

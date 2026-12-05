@@ -1,0 +1,23 @@
+{# Macro dùng lại toàn ứng dụng: icon SVG, badge trạng thái, avatar đội, trạng thái rỗng #}
+
+{% macro icon(name, size=16, cls='') %}
+<svg class="icon {{ cls }}" width="{{ size }}" height="{{ size }}" aria-hidden="true">
+  <use href="{{ url_for('static', filename='img/icons.svg') }}#i-{{ name }}"></use>
+</svg>
+{% endmacro %}
+
+{% macro badge(state, text) %}
+<span class="badge {{ state }}">{{ text }}</span>
+{% endmacro %}
+
+{% macro avatar(name, tag, size='md') %}
+<span class="team-avatar {{ size }} {{ name|team_color }}" aria-hidden="true">{{ (tag or name or '?')[:3] }}</span>
+{% endmacro %}
+
+{% macro empty_state(title, detail, icon_name='clipboard') %}
+<div class="empty">
+  {{ icon(icon_name, 22) }}
+  <h3>{{ title }}</h3>
+  <p>{{ detail }}</p>
+</div>
+{% endmacro %}

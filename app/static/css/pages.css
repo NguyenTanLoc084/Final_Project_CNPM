@@ -1,0 +1,728 @@
+/* ==========================================================================
+   ARENA Pages — Bố cục riêng cho Trang chủ, Giải đấu, Nhánh đấu, Trận & KDA
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Trang chủ: Dải thống kê gọn, Việc cần xử lý, Trận đang đấu, Danh sách giải
+   -------------------------------------------------------------------------- */
+.stats-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.stat-item {
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-right: 1px solid var(--border);
+}
+
+.stat-item:last-child {
+  border-right: 0;
+}
+
+.stat-item span {
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+}
+
+.stat-item strong {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .stats-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stat-item:nth-child(2) {
+    border-right: 0;
+  }
+
+  .stat-item:nth-child(1),
+  .stat-item:nth-child(2) {
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+/* Việc cần xử lý */
+.task-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.task-item:hover {
+  border-color: var(--accent);
+  background: var(--bg-hover);
+}
+
+.task-item strong {
+  display: block;
+  font-size: var(--text-sm);
+}
+
+.task-item small {
+  color: var(--fg-muted);
+  font-size: var(--text-xs);
+}
+
+/* Đang thi đấu */
+.live-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.live-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  transition: border-color 120ms ease;
+}
+
+.live-card:hover {
+  border-color: var(--accent);
+}
+
+.live-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+}
+
+.live-card-score {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
+.live-card-score .team-left {
+  font-weight: 600;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-card-score .team-right {
+  font-weight: 600;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-card-score strong {
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+  padding: 2px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+/* Thanh lọc giải đấu */
+.filter-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Danh sách giải đấu gọn */
+.event-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.event-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.event-row:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-elevated);
+}
+
+.event-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.event-row-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.event-row-title h3 {
+  font-size: var(--text-md);
+}
+
+.event-row-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+}
+
+.event-row-side {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.event-pool {
+  text-align: right;
+}
+
+.event-pool small {
+  display: block;
+  font-size: 11px;
+  color: var(--fg-muted);
+}
+
+@media (max-width: 640px) {
+  .event-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .event-row-side {
+    justify-content: space-between;
+  }
+
+  .event-pool {
+    text-align: left;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Chi tiết giải: Thanh tiến trình trạng thái & Khu điều hành BTC
+   -------------------------------------------------------------------------- */
+.status-stepper {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+}
+
+.step-node {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+  padding: 4px 6px;
+  border-radius: 4px;
+}
+
+.step-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.step-node.done {
+  color: var(--fg-secondary);
+}
+
+.step-node.done .step-dot {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.step-node.current {
+  color: var(--fg);
+  font-weight: 600;
+  background: var(--bg-elevated);
+}
+
+.step-node.current .step-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+
+@media (max-width: 640px) {
+  .status-stepper {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ops-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+}
+
+/* --------------------------------------------------------------------------
+   Nhánh đấu loại trực tiếp (CSS Grid + đường nối)
+   -------------------------------------------------------------------------- */
+.bracket-scroll {
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.bracket-grid {
+  display: flex;
+  align-items: stretch;
+  gap: 32px;
+  min-width: max-content;
+  padding: 4px 2px;
+}
+
+.bracket-col {
+  width: 248px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bracket-col-title {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fg-muted);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.bracket-matches {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 16px;
+}
+
+.bracket-match {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  transition: border-color 120ms ease;
+}
+
+.bracket-match:hover {
+  border-color: var(--accent);
+}
+
+.bracket-match.bye {
+  opacity: 0.6;
+}
+
+.bracket-match.live {
+  border-color: var(--status-live);
+}
+
+/* Đường nối giữa các vòng loại trực tiếp */
+.bracket-col:not(:last-child) .bracket-match::after {
+  content: "";
+  position: absolute;
+  right: -17px;
+  top: 50%;
+  width: 16px;
+  height: 1px;
+  background: var(--border-strong);
+}
+
+.bracket-col:not(:first-child) .bracket-match::before {
+  content: "";
+  position: absolute;
+  left: -17px;
+  top: 50%;
+  width: 16px;
+  height: 1px;
+  background: var(--border-strong);
+}
+
+.bm-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elevated);
+  font-size: 11px;
+  color: var(--fg-muted);
+}
+
+.bm-team {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  font-size: var(--text-sm);
+  border-bottom: 1px solid var(--border);
+}
+
+.bm-team:last-of-type {
+  border-bottom: 0;
+}
+
+.bm-team.winner {
+  background: var(--accent-soft);
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.bm-team span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bm-team b {
+  font-variant-numeric: tabular-nums;
+  min-width: 16px;
+  text-align: right;
+}
+
+.bm-foot {
+  padding: 4px 10px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--fg-muted);
+}
+
+/* Lưới mức thưởng */
+.prize-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.prize-card {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+}
+
+.prize-card small {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+}
+
+.prize-card strong {
+  font-size: var(--text-md);
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   Đăng ký đội hình (3 lựa chọn: Không chọn / Chính / Dự bị)
+   -------------------------------------------------------------------------- */
+.roster-sticky-head {
+  position: sticky;
+  top: var(--topbar-h);
+  z-index: 15;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.roster-choice {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--bg-input);
+}
+
+.roster-choice label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--fg-secondary);
+  cursor: pointer;
+  border-right: 1px solid var(--border);
+  user-select: none;
+}
+
+.roster-choice label:last-child {
+  border-right: 0;
+}
+
+.roster-choice input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.roster-choice label.is-starter {
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 600;
+}
+
+.roster-choice label.is-reserve {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+  font-weight: 600;
+}
+
+.roster-choice label.is-none {
+  background: var(--bg-elevated);
+  color: var(--fg);
+}
+
+/* --------------------------------------------------------------------------
+   Chi tiết trận & Nhập kết quả KDA
+   -------------------------------------------------------------------------- */
+.scoreboard {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.sb-team {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sb-team.right {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.sb-team h2 {
+  font-size: var(--text-md);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sb-center {
+  text-align: center;
+}
+
+.sb-score {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.sb-center small {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+}
+
+@media (max-width: 600px) {
+  .scoreboard {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .sb-team,
+  .sb-team.right {
+    flex-direction: row;
+    justify-content: center;
+    text-align: left;
+  }
+}
+
+/* Dải chip từng ván */
+.game-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.game-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  font-size: var(--text-xs);
+  color: var(--fg-secondary);
+}
+
+.game-chip.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Form KDA tách 2 đội */
+.kda-team-block {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.kda-team-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.kda-table input[type="number"] {
+  width: 68px;
+  padding: 5px 7px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.kda-table input[name^="g_"] {
+  width: 88px;
+}
+
+.kda-table select {
+  min-width: 130px;
+  padding: 5px 8px;
+  font-size: var(--text-sm);
+}
+
+.kda-table tr.unselected {
+  opacity: 0.5;
+}
+
+.kda-totals {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.kda-totals.mismatch {
+  border-color: var(--warn-border);
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+}
+
+/* --------------------------------------------------------------------------
+   Đăng nhập: Thẻ gọn ở giữa, không khẩu hiệu
+   -------------------------------------------------------------------------- */
+.auth-center {
+  width: 100%;
+  max-width: 400px;
+  margin: 28px auto;
+}
+
+/* Bảng báo cáo sắp xếp được */
+th.sortable {
+  cursor: pointer;
+  user-select: none;
+}
+
+th.sortable:hover {
+  color: var(--fg);
+}
+
+th.sortable::after {
+  content: " ↕";
+  font-size: 11px;
+  opacity: 0.45;
+}
+
+th.sortable.sort-asc::after {
+  content: " ↑";
+  opacity: 1;
+}
+
+th.sortable.sort-desc::after {
+  content: " ↓";
+  opacity: 1;
+}

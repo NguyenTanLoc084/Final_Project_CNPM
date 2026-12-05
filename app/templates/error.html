@@ -1,1 +1,22 @@
-{% extends 'layout.html' %}{% block crumb %}Thông báo{% endblock %}{% block content %}<section class="panel error-panel"><p class="eyebrow">THAO TÁC CHƯA HOÀN TẤT · {{ code }}</p><h1>{{ 'Cần kiểm tra lại một chút' if code!=404 else 'Trang này không tồn tại' }}</h1><p>{{ message }}</p><div class="actions"><button class="btn secondary" data-back>← Quay lại biểu mẫu</button><a class="btn" href="{{ url_for('web.home') }}">Về trang chủ</a>{% if code==401 %}<a class="btn secondary" href="{{ url_for('auth.login') }}">Đăng nhập</a>{% endif %}</div></section>{% endblock %}
+{% extends 'layout.html' %}
+{% from 'components/macros.html' import icon %}
+
+{% block title %}Lỗi {{ code }} · ARENA{% endblock %}
+{% block crumb %}Lỗi {{ code }}{% endblock %}
+
+{% block content %}
+<section class="panel auth-center">
+  <div>
+    <p class="muted">Mã phản hồi {{ code }}</p>
+    <h1>{{ 'Không tìm thấy trang' if code == 404 else 'Không thể hoàn tất thao tác' }}</h1>
+  </div>
+  <p>{{ message }}</p>
+  <div class="actions">
+    <button type="button" class="btn secondary" data-back>{{ icon('arrow-left', 15) }} Quay lại</button>
+    <a class="btn" href="{{ url_for('web.home') }}">Về trang chủ</a>
+    {% if code == 401 %}
+    <a class="btn secondary" href="{{ url_for('auth.login') }}">Đăng nhập</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

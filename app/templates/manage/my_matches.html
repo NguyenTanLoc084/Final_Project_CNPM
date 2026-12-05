@@ -1,22 +1,25 @@
 {% extends 'layout.html' %}
+{% from 'components/macros.html' import badge, empty_state %}
+
 {% block title %}Trận được phân công · ARENA{% endblock %}
 {% block crumb %}Trận phân công{% endblock %}
+
 {% block content %}
-<div class="page-heading">
-  <h1>Trận được phân công</h1>
-  <p>Danh sách các trận đấu bạn phụ trách điều hành và nhập kết quả ván.</p>
+<div class="page-head">
+  <div class="page-head-main">
+    <h1>Trận được phân công</h1>
+    <p class="page-head-sub">Các trận đấu thuộc phạm vi điều hành và nhập kết quả của tài khoản {{ g.user.username }}.</p>
+  </div>
 </div>
+
 {% if total == 0 %}
 <section class="panel">
-  <div class="empty">
-    <h3>Chưa có trận nào được phân công</h3>
-    <p>Khi Ban tổ chức xếp lịch và gán trọng tài, các trận của bạn sẽ hiển thị tại đây.</p>
-  </div>
+  {{ empty_state('Chưa có trận nào được phân công', 'Khi Ban tổ chức xếp lịch và gán trọng tài cho bạn, danh sách trận sẽ xuất hiện tại đây.', 'swords') }}
 </section>
 {% else %}
   {% for key, heading in [('live', 'Đang diễn ra'), ('scheduled', 'Sắp tới'), ('finished', 'Đã xong')] %}
   <section class="panel">
-    <div class="section-heading">
+    <div class="panel-head">
       <h2>{{ heading }}</h2>
       <span class="muted">{{ groups[key]|length }} trận</span>
     </div>
@@ -29,7 +32,7 @@
             <th>Giải đấu · Vòng</th>
             <th>Cặp đấu</th>
             <th class="num">Tỷ số</th>
-            <th>Thời gian</th>
+            <th>Thời gian (UTC+7)</th>
             <th>Trạng thái</th>
             <th></th>
           </tr>
@@ -37,19 +40,19 @@
         <tbody>
           {% for m in groups[key] %}
           <tr>
-            <td class="num">#{{ m.id }} · Bo{{ m.best_of }}</td>
+            <td class="tabular">#{{ m.id }} · Bo{{ m.best_of }}</td>
             <td>
               <a class="text-link" href="{{ url_for('event.detail', eid=m.event_id) }}">{{ m.event_name }}</a>
-              <small class="muted">{{ m.round_name }}</small>
+              <small>{{ m.round_name }}</small>
             </td>
             <td>
               <strong>{{ m.a_name or 'Chờ đội thắng' }}</strong>
               <span class="muted">vs</span>
               <strong>{{ m.b_name or 'Chờ đội thắng' }}</strong>
             </td>
-            <td class="num"><strong>{{ m.score_a }} : {{ m.score_b }}</strong></td>
-            <td>{{ m.starts|timevn }}</td>
-            <td><span class="badge {{ m.state }}">{{ labels[m.state] }}</span></td>
+            <td class="num tabular"><strong>{{ m.score_a }} : {{ m.score_b }}</strong></td>
+            <td class="tabular">{{ m.starts|timevn }}</td>
+            <td>{{ badge(m.state, labels[m.state]) }}</td>
             <td><a class="btn secondary small" href="{{ url_for('match.detail', mid=m.id) }}">Mở trận</a></td>
           </tr>
           {% endfor %}
