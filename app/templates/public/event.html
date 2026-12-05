@@ -287,7 +287,7 @@
           {{ badge(e.status, labels[e.status]) }}
         </div>
         {% if can('event') %}
-        <details>
+        <details {{ 'open' if e.status == 'pending' }}>
           <summary>Xem đội hình đăng ký ({{ rosters[e.id]|length }} tuyển thủ)</summary>
           <div class="table-scroll">
             <table>
