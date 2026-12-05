@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+app/instance/
+instance/
+*.sqlite3*
+secret.key
+
+node_modules/
+.ruff_cache/
