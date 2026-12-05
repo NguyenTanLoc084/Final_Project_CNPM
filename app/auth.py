@@ -1,3 +1,5 @@
+"""Xác thực tài khoản: đăng nhập, đăng ký sinh viên, hồ sơ cá nhân, đổi mật khẩu và CSRF."""
+
 import secrets, time
 from flask import (
     Blueprint,
@@ -56,7 +58,7 @@ def login():
             ).fetchone()
             if limit and limit["until"] > time.time() and limit["attempts"] >= 8:
                 flash("Đã thử quá nhiều lần. Hãy thử lại sau 5 phút.", "error")
-                return render_template("login.html"), 429
+                return render_template("account/login.html"), 429
             user = db.execute(
                 "SELECT * FROM users WHERE username=?", (name,)
             ).fetchone()
@@ -87,7 +89,7 @@ def login():
             "Tên đăng nhập hoặc mật khẩu không đúng, hoặc tài khoản đã bị khóa.",
             "error",
         )
-    return render_template("login.html")
+    return render_template("account/login.html")
 
 
 @bp.post("/logout")
@@ -145,7 +147,7 @@ def register():
         session["uid"] = uid
         flash("Tài khoản đã tạo. Bạn có thể thành lập đội.", "success")
         return redirect(url_for("team.mine"))
-    return render_template("register.html", classes=query("SELECT * FROM classes"))
+    return render_template("account/register.html", classes=query("SELECT * FROM classes"))
 
 
 @bp.route("/profile", methods=["GET", "POST"])
@@ -182,7 +184,7 @@ def profile():
         flash("Đã lưu hồ sơ.", "success")
         return redirect(url_for("auth.profile"))
     return render_template(
-        "profile.html",
+        "account/profile.html",
         profile=query(
             "SELECT s.*,c.name class_name FROM students s JOIN classes c ON c.id=s.class_id WHERE s.id=?",
             (sid,),
@@ -216,4 +218,4 @@ def change_password():
 def password_form():
     if not g.user:
         abort(401)
-    return render_template("password.html")
+    return render_template("account/password.html")

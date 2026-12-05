@@ -1,4 +1,4 @@
-"""Lộc: tài khoản/danh mục; Nghi: nhật ký và kiểm tra vận hành."""
+"""Quản trị tài khoản, phân quyền, danh mục Khoa/Lớp/Tướng, nhật ký hệ thống và thông báo."""
 
 from flask import (
     Blueprint,
@@ -20,7 +20,7 @@ bp = Blueprint("admin", __name__)
 def index():
     permission("admin")
     return render_template(
-        "admin.html",
+        "admin/admin.html",
         users=query(
             "SELECT u.id,u.username,u.role,u.active,s.full_name FROM users u LEFT JOIN students s ON s.id=u.student_id ORDER BY u.id"
         ),
@@ -112,7 +112,7 @@ def logs():
     permission("audit")
     page = integer(request.args.get("page", "1"), "Trang", 1, 100000)
     return render_template(
-        "audit.html",
+        "admin/audit.html",
         logs=query(
             "SELECT a.*,u.username FROM audit a JOIN users u ON u.id=a.user_id ORDER BY a.id DESC LIMIT 50 OFFSET ?",
             ((page - 1) * 50,),
@@ -132,7 +132,7 @@ def notifications():
             )
         return redirect(url_for("admin.notifications"))
     return render_template(
-        "notifications.html",
+        "account/notifications.html",
         items=query(
             "SELECT * FROM notifications WHERE user_id=? ORDER BY id DESC LIMIT 100",
             (g.user["id"],),

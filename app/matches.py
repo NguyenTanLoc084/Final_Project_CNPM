@@ -1,3 +1,5 @@
+"""Quản lý trận đấu, bắt đầu trận, nhập kết quả ván, kiểm tra KDA và cập nhật nhánh đấu."""
+
 from flask import (
     Blueprint,
     render_template,
@@ -65,7 +67,7 @@ def detail(mid):
                 r["student_id"]: r for r in stats if r["game_id"] == editing["id"]
             }
     return render_template(
-        "match.html",
+        "public/match.html",
         match=m,
         games=games,
         stats=stats,

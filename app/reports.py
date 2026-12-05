@@ -1,3 +1,5 @@
+"""Tổng hợp bảng xếp hạng, tính KDA tổng, cấu hình tiền thưởng, chốt giải và xuất CSV."""
+
 import csv, io
 from flask import (
     Blueprint,
@@ -108,7 +110,7 @@ def view(eid):
     if not e:
         abort(404)
     return render_template(
-        "report.html",
+        "public/report.html",
         event=e,
         standings=standings(eid),
         players=kda(eid),

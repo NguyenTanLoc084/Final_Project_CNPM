@@ -1,3 +1,5 @@
+"""Kết nối SQLite, giao dịch nguyên tử, ghi nhật ký hệ thống và thông báo."""
+
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone

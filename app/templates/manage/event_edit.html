@@ -1,4 +1,4 @@
-{% extends 'base.html' %}{% block crumb %}Chỉnh sửa giải nháp{% endblock %}{% block content %}
+{% extends 'layout.html' %}{% block crumb %}Chỉnh sửa giải nháp{% endblock %}{% block content %}
 <div class="page-heading"><p class="eyebrow">ĐIỀU LỆ MÙA GIẢI</p><h1>Chỉnh sửa giải nháp</h1><p>Kiểm tra thông tin trước khi mở đăng ký. Điều lệ sẽ khóa khi giải được công bố.</p></div>
 <section class="panel form-width"><form method="post">{{ csrf_field() }}
 <label>Tên giải<input name="name" required maxlength="150" value="{{ event.name }}"></label>

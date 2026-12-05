@@ -1,3 +1,5 @@
+"""Quản lý đội tuyển, lời mời thành viên và hồ sơ đăng ký tham gia giải đấu."""
+
 from flask import (
     Blueprint,
     render_template,
@@ -50,7 +52,7 @@ def mine():
         else []
     )
     return render_template(
-        "team.html", team=team, members=members, invites=invites, entries=entries
+        "team/my_team.html", team=team, members=members, invites=invites, entries=entries
     )
 
 
@@ -273,7 +275,7 @@ def enter(eid):
     if not e:
         abort(404)
     return render_template(
-        "entry_form.html",
+        "team/entry_form.html",
         event=e,
         team=t,
         members=query(

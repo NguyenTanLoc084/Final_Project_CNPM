@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 
 (async () => {
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'arena-ui-'));
-  const root = path.resolve(__dirname, '..');
+  const root = path.resolve(__dirname, '../..');
   const port = process.env.TEST_PORT || '5012';
   const base = `http://127.0.0.1:${port}`;
   const source = `import os\nfrom app import create_app\nfrom app.seed import seed_demo\na=create_app({'DATABASE':os.environ['TEST_DATABASE'],'SECRET_KEY':'browser-test-only'})\nwith a.app_context():seed_demo()\na.run(port=int(os.environ['TEST_PORT']),debug=False)`;

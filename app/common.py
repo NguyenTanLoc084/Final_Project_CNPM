@@ -1,3 +1,5 @@
+"""Hàm dùng chung: kiểm tra nghiệp vụ, phân quyền và chuyển đổi múi giờ Việt Nam."""
+
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 from flask import g, abort

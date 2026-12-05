@@ -2,10 +2,10 @@ import sqlite3
 import pytest
 from app.db import get_db, transaction
 from app.common import BusinessError, local_to_utc, local_input
-from app.tournament import round_robin, create_schedule
+from app.events import round_robin, create_schedule
 from app.matches import save_game
 from app.reports import finalize, kda, safe_cell
-from app.team import submit_entry
+from app.teams import submit_entry
 
 
 def user(db, name="btc"):

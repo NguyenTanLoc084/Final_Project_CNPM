@@ -3,7 +3,7 @@
 from datetime import datetime, timedelta, timezone
 from werkzeug.security import generate_password_hash
 from .db import transaction, now
-from .tournament import create_schedule
+from .events import create_schedule
 from .matches import save_game
 
 PERMISSIONS = {

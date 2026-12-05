@@ -1,3 +1,5 @@
+"""Khởi tạo ứng dụng Flask ARENA: cấu hình, blueprint, bảo mật và trang chủ."""
+
 import os, secrets, sqlite3
 from pathlib import Path
 from flask import Flask, render_template, g, Blueprint
@@ -49,9 +51,9 @@ def create_app(config=None):
     )
     if config:
         app.config.update(config)
-    from . import auth, team, tournament, matches, reports, admin
+    from . import auth, teams, events, matches, reports, admin
 
-    for bp in (auth.bp, team.bp, tournament.bp, matches.bp, reports.bp, admin.bp):
+    for bp in (auth.bp, teams.bp, events.bp, matches.bp, reports.bp, admin.bp):
         app.register_blueprint(bp)
     app.teardown_appcontext(close_db)
     app.before_request(auth.load_user)
@@ -106,7 +108,7 @@ def create_app(config=None):
                 tasks.append(dict(title=f'Trận #{row["id"]}',detail=LABELS[row["state"]],href=f'/matches/{row["id"]}'))
         if g.user and g.user["role"] == "student":
             tasks.append(dict(title="Đội hình của bạn",detail="Lời mời, thành viên và hồ sơ đăng ký",href="/my-team"))
-        return render_template("home.html", events=events, live=live, totals=totals, tasks=tasks)
+        return render_template("public/home.html", events=events, live=live, totals=totals, tasks=tasks)
 
     app.register_blueprint(web)
 

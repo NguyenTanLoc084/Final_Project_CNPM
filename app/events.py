@@ -1,3 +1,5 @@
+"""Quản lý giải đấu: tạo, sửa điều lệ nháp, chuyển trạng thái, xếp lịch và đồng bộ 8 giây."""
+
 import random
 from datetime import datetime, timedelta
 from flask import (
@@ -53,7 +55,7 @@ def create():
             audit(db, g.user, "event.create", eid)
         flash("Đã tạo giải nháp. Mở đăng ký khi điều lệ đã sẵn sàng.", "success")
         return redirect(url_for("event.detail", eid=eid))
-    return render_template("event_form.html")
+    return render_template("manage/event_form.html")
 
 
 @bp.get("/events/<int:eid>")
@@ -77,7 +79,7 @@ def detail(eid):
     from .reports import standings
 
     return render_template(
-        "event.html",
+        "public/event.html",
         event=e,
         entries=entries,
         matches=match_rows(eid),
@@ -359,4 +361,4 @@ def edit(eid):
             audit(db,g.user,'event.edit',eid,'Cập nhật điều lệ bản nháp')
         flash('Đã lưu thông tin và điều lệ giải nháp.', 'success')
         return redirect(url_for('event.detail',eid=eid))
-    return render_template('event_edit.html',event=event)
+    return render_template('manage/event_edit.html',event=event)

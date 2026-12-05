@@ -1,91 +1,50 @@
-"""Python 3.11 entrypoint. Local educational demo; no debug mode by default."""
+"""Điểm khởi chạy máy chủ ARENA và điều phối các lệnh CLI."""
 
-import argparse, sqlite3
-from pathlib import Path
+import argparse
+import sys
 from app import create_app
+from app.cli import run_backup, run_init_admin, run_seed_demo
 
-if __name__ == "__main__":
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] in ("init-admin", "backup", "init-demo"):
+        cmd = argv[0]
+        app = create_app()
+        if cmd == "init-admin":
+            run_init_admin(app)
+        elif cmd == "init-demo":
+            run_seed_demo(app)
+        elif cmd == "backup":
+            if len(argv) < 2:
+                raise SystemExit("Cách dùng: python run.py backup <duong_dan_tep>")
+            run_backup(app, argv[1])
+        return
+
     parser = argparse.ArgumentParser(description="ARENA - Quản lý giải đấu Liên Quân")
-    parser.add_argument(
-        "--demo",
-        action="store_true",
-        help="Nạp dữ liệu demo nếu database chưa có tài khoản",
-    )
-    parser.add_argument(
-        "--init-demo", action="store_true", help="Chỉ khởi tạo demo rồi thoát"
-    )
-    parser.add_argument("--port", type=int, default=5000)
+    parser.add_argument("--demo", action="store_true", help="Nạp dữ liệu demo nếu CSDL trống")
     parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument(
-        "--backup", metavar="FILE", help="Sao lưu SQLite an toàn ra file mới rồi thoát"
-    )
-    parser.add_argument(
-        "--init-admin",
-        action="store_true",
-        help="Khởi tạo quản trị viên cho database trống (không nạp demo)",
-    )
-    args = parser.parse_args()
+    parser.add_argument("--port", type=int, default=5000)
+    parser.add_argument("--init-admin", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--init-demo", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--backup", metavar="FILE", help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
     app = create_app()
-    if args.init_admin:
-        if args.demo or args.init_demo or args.backup:
-            parser.error(
-                "--init-admin không kết hợp với --demo, --init-demo hoặc --backup."
-            )
-        from getpass import getpass
-        from werkzeug.security import generate_password_hash
-        from app.db import transaction
-        from app.seed import PERMISSIONS
 
-        with app.app_context(), transaction() as db:
-            if db.execute("SELECT 1 FROM users").fetchone():
-                parser.error("Database đã có tài khoản; không ghi đè.")
-            name = input("Tên đăng nhập quản trị: ").strip().lower()
-            if (
-                not name
-                or len(name) > 40
-                or not name.isascii()
-                or not all(c.isalnum() or c in "._-" for c in name)
-            ):
-                parser.error("Tên đăng nhập không hợp lệ.")
-            pw = getpass("Mật khẩu (8–128 ký tự): ")
-            if not 8 <= len(pw) <= 128 or pw != getpass("Nhập lại mật khẩu: "):
-                parser.error("Mật khẩu không hợp lệ hoặc chưa khớp.")
-            for role, permissions in PERMISSIONS.items():
-                for permission in permissions:
-                    db.execute(
-                        "INSERT OR IGNORE INTO role_permissions VALUES(?,?)",
-                        (role, permission),
-                    )
-            db.execute(
-                "INSERT INTO users(username,password_hash,role) VALUES(?,?,'admin')",
-                (name, generate_password_hash(pw)),
-            )
-        print(
-            "Đã tạo quản trị. Chạy python run.py, đăng nhập và thêm khoa, lớp, tướng trong Quản trị."
-        )
+    if args.init_admin:
+        run_init_admin(app)
         raise SystemExit
     if args.backup:
-        target = Path(args.backup)
-        if target.exists():
-            parser.error("File sao lưu đã tồn tại; dùng tên mới để không ghi đè.")
-        target.parent.mkdir(parents=True, exist_ok=True)
-        with (
-            sqlite3.connect(app.config["DATABASE"]) as source,
-            sqlite3.connect(target) as destination,
-        ):
-            source.backup(destination)
-        print("Đã sao lưu:", target)
+        run_backup(app, args.backup)
         raise SystemExit
     if args.demo or args.init_demo:
-        from app.seed import seed_demo
+        run_seed_demo(app)
+        if args.init_demo:
+            raise SystemExit
 
-        with app.app_context():
-            created = seed_demo()
-        print(
-            "Đã tạo dữ liệu DEMO."
-            if created
-            else "Database đã có dữ liệu; giữ nguyên, không nạp lại."
-        )
-    if not args.init_demo:
-        print(f"ARENA: http://{args.host}:{args.port} | Dừng bằng Ctrl+C")
-        app.run(host=args.host, port=args.port, debug=False, threaded=True)
+    print(f"ARENA: http://{args.host}:{args.port} | Dừng bằng Ctrl+C")
+    app.run(host=args.host, port=args.port, debug=False, threaded=True)
+
+
+if __name__ == "__main__":
+    main()
