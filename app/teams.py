@@ -129,10 +129,15 @@ def invite(tid):
             ).fetchone(),
             "Sinh viên đã thuộc một đội.",
         )
-        db.execute(
-            "INSERT INTO memberships(team_id,student_id,status) VALUES(?,?,'invited') ON CONFLICT(team_id,student_id) DO UPDATE SET status='invited'",
+        cur = db.execute(
+            "UPDATE memberships SET status='invited' WHERE team_id=? AND student_id=?",
             (tid, member["id"]),
         )
+        if cur.rowcount == 0:
+            db.execute(
+                "INSERT INTO memberships(team_id,student_id,status) VALUES(?,?,'invited')",
+                (tid, member["id"]),
+            )
         u = db.execute(
             "SELECT id FROM users WHERE student_id=?", (member["id"],)
         ).fetchone()

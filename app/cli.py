@@ -40,16 +40,23 @@ def run_init_admin(app):
 
 
 def run_backup(app, target_path):
-    """Sao lưu tệp SQLite an toàn sang tệp mới."""
-    target = Path(target_path)
+    """Sao lưu cơ sở dữ liệu (SQL Server .bak hoặc tệp SQLite) sang tệp mới."""
+    from .db import is_mssql, get_db
+
+    target = Path(target_path).resolve()
     if target.exists():
         raise SystemExit("File sao lưu đã tồn tại; dùng tên mới để không ghi đè.")
     target.parent.mkdir(parents=True, exist_ok=True)
-    with (
-        sqlite3.connect(app.config["DATABASE"]) as source,
-        sqlite3.connect(target) as destination,
-    ):
-        source.backup(destination)
+    if is_mssql(app.config):
+        db_name = app.config["MSSQL_DATABASE"]
+        with app.app_context():
+            get_db().execute(f"BACKUP DATABASE [{db_name}] TO DISK = ?", (str(target),))
+    else:
+        with (
+            sqlite3.connect(app.config["DATABASE"]) as source,
+            sqlite3.connect(target) as destination,
+        ):
+            source.backup(destination)
     print("Đã sao lưu:", target)
 
 

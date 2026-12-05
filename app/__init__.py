@@ -4,7 +4,7 @@ import os, secrets, sqlite3
 from pathlib import Path
 from flask import Flask, render_template, g, Blueprint
 from markupsafe import Markup
-from .db import get_db, query, close_db
+from .db import get_db, query, close_db, is_mssql, ensure_mssql_database, pyodbc
 from .common import BusinessError, can, display_time, local_input
 
 LABELS = {
@@ -41,9 +41,18 @@ def create_app(config=None):
             secret_path.chmod(0o600)
         except FileExistsError:
             pass
+    default_backend = os.environ.get("DB_BACKEND", "mssql")
+    if config and "DATABASE" in config and "DB_BACKEND" not in config:
+        default_backend = "sqlite"
     app.config.update(
         SECRET_KEY=os.environ.get("SECRET_KEY") or secret_path.read_text(),
+        DB_BACKEND=default_backend,
         DATABASE=str(Path(app.instance_path) / "arena.sqlite3"),
+        MSSQL_DRIVER=os.environ.get("MSSQL_DRIVER", "ODBC Driver 18 for SQL Server"),
+        MSSQL_SERVER=os.environ.get("MSSQL_SERVER", "localhost"),
+        MSSQL_DATABASE=os.environ.get("MSSQL_DATABASE", "ARENA"),
+        MSSQL_USER=os.environ.get("MSSQL_USER", ""),
+        MSSQL_PASSWORD=os.environ.get("MSSQL_PASSWORD", ""),
         MAX_CONTENT_LENGTH=512 * 1024,
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
@@ -72,7 +81,7 @@ def create_app(config=None):
             csrf_field=csrf_field,
             csrf_token=auth.csrf_token,
             unread=query(
-                "SELECT COUNT(*) n FROM notifications WHERE user_id=? AND read=0",
+                'SELECT COUNT(*) n FROM notifications WHERE user_id=? AND "read"=0',
                 (g.user["id"],),
                 one=True,
             )["n"]
@@ -104,7 +113,7 @@ def create_app(config=None):
         }
         tasks = []
         if can("event"):
-            for row in query("SELECT e.id,e.name,COUNT(*) n FROM entries x JOIN events e ON e.id=x.event_id WHERE x.status='pending' GROUP BY e.id ORDER BY e.id DESC LIMIT 3"):
+            for row in query("SELECT e.id,e.name,COUNT(*) n FROM entries x JOIN events e ON e.id=x.event_id WHERE x.status='pending' GROUP BY e.id,e.name ORDER BY e.id DESC LIMIT 3"):
                 tasks.append(dict(title=row["name"], detail=f'{row["n"]} hồ sơ cần duyệt', href=f'/events/{row["id"]}#teams'))
         if g.user and g.user["role"] == "referee":
             for row in query(
@@ -153,6 +162,9 @@ def create_app(config=None):
             message="Dữ liệu trùng hoặc liên kết không hợp lệ. Chưa có thay đổi nào được lưu. Hãy tải lại và kiểm tra.",
         ), 409
 
+    if pyodbc is not None:
+        app.register_error_handler(pyodbc.IntegrityError, integrity)
+
     for code, message in [
         (400, "Biểu mẫu không hợp lệ hoặc phiên đã hết hạn."),
         (401, "Bạn cần đăng nhập để sử dụng chức năng này."),
@@ -170,5 +182,10 @@ def create_app(config=None):
 
         app.register_error_handler(code, handler)
     with app.app_context():
-        get_db().executescript((Path(__file__).parent / "schema.sql").read_text())
+        if is_mssql(app.config):
+            ensure_mssql_database(app.config)
+            schema_file = Path(__file__).parent / "schema_mssql.sql"
+        else:
+            schema_file = Path(__file__).parent / "schema.sql"
+        get_db().executescript(schema_file.read_text(encoding="utf-8"))
     return app

@@ -155,7 +155,7 @@ def notifications():
     if request.method == "POST":
         with transaction() as db:
             db.execute(
-                "UPDATE notifications SET read=1 WHERE user_id=?", (g.user["id"],)
+                'UPDATE notifications SET "read"=1 WHERE user_id=?', (g.user["id"],)
             )
         return redirect(url_for("admin.notifications"))
     return render_template(

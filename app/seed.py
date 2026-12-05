@@ -70,20 +70,27 @@ def seed_demo():
                     "INSERT OR IGNORE INTO role_permissions VALUES(?,?)", (role, p)
                 )
 
-        for cid, cname in [
-            (1, "Công nghệ thông tin"),
-            (2, "Toán - Tin học"),
-            (3, "Vật lý"),
-        ]:
-            db.execute("INSERT INTO colleges VALUES(?,?)", (cid, cname))
+        college_ids = {}
+        for idx, cname in enumerate(
+            ["Công nghệ thông tin", "Toán - Tin học", "Vật lý"], 1
+        ):
+            college_ids[idx] = db.execute(
+                "INSERT INTO colleges(name) VALUES(?)", (cname,)
+            ).lastrowid
 
-        for clid, cid, clname in [
-            (1, 1, "CNTT K50"),
-            (2, 1, "CNTT K49"),
-            (3, 2, "Sư phạm Tin K50"),
-            (4, 3, "Vật lý K50"),
+        class_ids = []
+        for cid_idx, clname in [
+            (1, "CNTT K50"),
+            (1, "CNTT K49"),
+            (2, "Sư phạm Tin K50"),
+            (3, "Vật lý K50"),
         ]:
-            db.execute("INSERT INTO classes VALUES(?,?,?)", (clid, cid, clname))
+            class_ids.append(
+                db.execute(
+                    "INSERT INTO classes(college_id,name) VALUES(?,?)",
+                    (college_ids[cid_idx], clname),
+                ).lastrowid
+            )
 
         pw_hash = generate_password_hash("Arena@2026")
         for username, role in [
@@ -110,7 +117,7 @@ def seed_demo():
             for j in range(7):
                 number = index * 7 + j + 1
                 full_name, ign = STUDENTS_DEMO[number - 1]
-                class_id = (number - 1) % 4 + 1
+                class_id = class_ids[(number - 1) % len(class_ids)]
                 sid = db.execute(
                     "INSERT INTO students(code,full_name,game_id,ign,class_id) VALUES(?,?,?,?,?)",
                     (f"DEMO{number:03}", full_name, f"GAME{number:03}", ign, class_id),

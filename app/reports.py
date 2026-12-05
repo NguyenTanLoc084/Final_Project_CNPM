@@ -97,9 +97,9 @@ def standings(eid):
 def kda(eid):
     return query(
         """SELECT s.ign,t.name team_name,SUM(c.kills) kills,SUM(c.deaths) deaths,SUM(c.assists) assists,COUNT(*) games,
-    ROUND(1.0*(SUM(c.kills)+SUM(c.assists))/MAX(1,SUM(c.deaths)),2) kda
+    ROUND(1.0*(SUM(c.kills)+SUM(c.assists))/(CASE WHEN SUM(c.deaths)>1 THEN SUM(c.deaths) ELSE 1 END),2) kda
     FROM stats c JOIN students s ON s.id=c.student_id JOIN teams t ON t.id=c.team_id JOIN games v ON v.id=c.game_id
-    JOIN matches m ON m.id=v.match_id WHERE m.event_id=? GROUP BY c.student_id,c.team_id ORDER BY kda DESC,kills DESC,s.ign""",
+    JOIN matches m ON m.id=v.match_id WHERE m.event_id=? GROUP BY c.student_id,c.team_id,s.ign,t.name ORDER BY kda DESC,kills DESC,s.ign""",
         (eid,),
     )
 
@@ -134,10 +134,15 @@ def prizes(eid):
             "Mức thưởng phải được công bố trước khi giải bắt đầu.",
         )
         require(amount <= e["pool"], "Tiền thưởng một hạng không được vượt quỹ.")
-        db.execute(
-            "INSERT INTO prizes VALUES(?,?,?) ON CONFLICT(event_id,rank) DO UPDATE SET amount=excluded.amount",
-            (eid, rank, amount),
+        cur = db.execute(
+            "UPDATE prizes SET amount=? WHERE event_id=? AND rank=?",
+            (amount, eid, rank),
         )
+        if cur.rowcount == 0:
+            db.execute(
+                "INSERT INTO prizes(event_id,rank,amount) VALUES(?,?,?)",
+                (eid, rank, amount),
+            )
         audit(db, g.user, "prize.update", eid, f"{rank}:{amount}")
     flash("Đã lưu mức thưởng. Hạng không có mức thưởng được tính là 0 đồng.", "success")
     return redirect(url_for("event.detail", eid=eid))

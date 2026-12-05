@@ -1,8 +1,8 @@
 # ARENA — Quản lý giải đấu Liên Quân Mobile sinh viên
 
 Phần mềm web quản lý giải đấu Liên Quân Mobile cấp trường (đồ án Nhập môn Công nghệ phần mềm, ĐH Sư phạm TP.HCM).  
-Xây dựng bằng **Python 3.11+ · Flask 3 · SQLite · Jinja2**, chạy hoàn toàn ngoại tuyến sau lần cài thư viện đầu tiên (không build step, không CDN).  
-Hỗ trợ 4 vai trò (Quản trị, Ban tổ chức, Trọng tài, Sinh viên/Đội trưởng), đầy đủ 34 màn hình (UI01–UI34) và 20 bảng SQLite.
+Xây dựng bằng **Python 3.11+ · Flask 3 · SQL Server (`pyodbc`) · Jinja2**, chạy hoàn toàn ngoại tuyến sau lần cài thư viện đầu tiên (không build step, không CDN).  
+Hỗ trợ 4 vai trò (Quản trị, Ban tổ chức, Trọng tài, Sinh viên/Đội trưởng), đầy đủ 34 màn hình (UI01–UI34) và 20 bảng trên **SQL Server** (`localhost`, CSDL `ARENA`).
 
 ## Chạy nhanh (3 bước)
 
@@ -12,7 +12,21 @@ Hỗ trợ 4 vai trò (Quản trị, Ban tổ chức, Trọng tài, Sinh viên/�
    - **macOS / Linux:** mở terminal tại thư mục `ARENA/` và chạy `bash chay_arena.sh`
 3. Trình duyệt tự mở tại **http://127.0.0.1:5000** (tự chuyển sang cổng `5001` nếu `5000` đang bận). Dừng máy chủ bằng `Ctrl+C`.
 
-> Lần chạy đầu cần kết nối Internet để tạo `.venv` và cài `Flask`, `tzdata`. Dữ liệu được lưu tại `instance/arena.sqlite3` và không bị ghi đè ở những lần chạy sau.
+> Lần chạy đầu cần kết nối Internet để tạo `.venv` và cài `Flask`, `pyodbc`, `tzdata`. Ứng dụng mặc định kết nối **SQL Server trên `localhost`** (Windows Authentication, CSDL `ARENA`), tự tạo CSDL và 20 bảng từ `app/schema_mssql.sql`. Bạn có thể mở **SSMS** xem và chỉnh sửa trực tiếp dữ liệu trên CSDL `ARENA`.
+
+### Cấu hình kết nối SQL Server (tùy chọn)
+
+Mặc định không cần cấu hình nếu máy đang chạy `MSSQLSERVER` (`localhost`) với Windows Authentication. Nếu dùng server hoặc tài khoản SQL khác, đặt các biến môi trường trước khi chạy:
+
+```powershell
+$env:MSSQL_SERVER   = "localhost"           # hoặc .\SQLEXPRESS
+$env:MSSQL_DATABASE = "ARENA"
+$env:MSSQL_DRIVER   = "ODBC Driver 18 for SQL Server"
+# Tùy chọn nếu dùng SQL Server Authentication thay cho Windows Auth:
+# $env:MSSQL_USER     = "sa"
+# $env:MSSQL_PASSWORD = "MatKhauCuaBan"
+# (Muốn chạy tạm bằng SQLite không cần SQL Server: $env:DB_BACKEND = "sqlite")
+```
 
 ## Tài khoản DEMO
 
@@ -32,13 +46,14 @@ Mật khẩu chung: **`Arena@2026`** (dữ liệu giả phục vụ trình diễ
 ARENA/
 ├── Chay_ARENA.bat            # Khởi chạy nhanh trên Windows
 ├── chay_arena.sh             # Khởi chạy nhanh trên macOS/Linux
-├── run.py                    # Khởi chạy máy chủ & điều phối lệnh CLI
-├── requirements.txt          # Flask, tzdata
+├── requirements.txt          # Flask, pyodbc, tzdata
 ├── requirements-dev.txt      # Thêm pytest cho kiểm thử
+├── run.py                    # Khởi chạy máy chủ & điều phối lệnh CLI
 ├── app/
 │   ├── __init__.py           # Khởi tạo Flask, CSP/bảo mật, bộ lọc Jinja
-│   ├── db.py                 # Kết nối SQLite, transaction, audit, notify
-│   ├── schema.sql            # Lược đồ 20 bảng SQLite
+│   ├── db.py                 # Kết nối SQL Server (mặc định) / SQLite, transaction, audit
+│   ├── schema_mssql.sql      # Lược đồ 20 bảng SQL Server (T-SQL, NVARCHAR)
+│   ├── schema.sql            # Lược đồ SQLite (dùng cho kiểm thử nhanh)
 │   ├── seed.py               # Dữ liệu mẫu idempotent
 │   ├── cli.py                # Lệnh init-admin, backup, init-demo
 │   ├── common.py             # BusinessError, phân quyền, múi giờ UTC+7

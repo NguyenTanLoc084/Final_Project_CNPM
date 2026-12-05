@@ -75,10 +75,15 @@ def login():
                 attempts = (
                     limit["attempts"] if limit and limit["until"] > time.time() else 0
                 ) + 1
-                db.execute(
-                    "INSERT OR REPLACE INTO login_limits VALUES(?,?,?)",
-                    (bucket, attempts, time.time() + 300),
+                cur = db.execute(
+                    "UPDATE login_limits SET attempts=?, until=? WHERE bucket=?",
+                    (attempts, time.time() + 300, bucket),
                 )
+                if cur.rowcount == 0:
+                    db.execute(
+                        "INSERT INTO login_limits(bucket,attempts,until) VALUES(?,?,?)",
+                        (bucket, attempts, time.time() + 300),
+                    )
         if valid:
             session.clear()
             session["uid"] = user["id"]
