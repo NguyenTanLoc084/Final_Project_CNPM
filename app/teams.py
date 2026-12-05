@@ -23,6 +23,28 @@ def team_locked(db, team_id):
     ).fetchone()
 
 
+@bp.get("/teams")
+def directory():
+    """UI10: Danh sách đội tuyển công khai (tuyệt đối ẩn MSSV)."""
+    rows = query(
+        """SELECT t.id, t.name, t.tag, s.ign captain_ign,
+        (SELECT COUNT(*) FROM memberships m WHERE m.team_id=t.id AND m.status='accepted') member_count
+        FROM teams t
+        JOIN students s ON s.id=t.captain_id
+        WHERE t.active=1
+        ORDER BY t.name"""
+    )
+    active_events = {}
+    for erow in query(
+        """SELECT en.team_id, ev.id event_id, ev.name event_name, ev.status event_status
+        FROM entries en JOIN events ev ON ev.id=en.event_id
+        WHERE en.status='approved' AND ev.status IN ('open','locked','live')
+        ORDER BY ev.id DESC"""
+    ):
+        active_events.setdefault(erow["team_id"], []).append(erow)
+    return render_template("public/teams.html", teams=rows, active_events=active_events)
+
+
 @bp.route("/my-team")
 def mine():
     sid = student()

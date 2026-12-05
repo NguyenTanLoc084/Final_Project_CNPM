@@ -78,17 +78,24 @@ def detail(eid):
             )
     from .reports import standings
 
+    matches = match_rows(eid)
+    pending_count = sum(1 for en in entries if en["status"] == "pending")
+    approved_count = sum(1 for en in entries if en["status"] == "approved")
+    unfinished_count = sum(1 for m in matches if m["state"] not in ("finished", "bye"))
     return render_template(
         "public/event.html",
         event=e,
         entries=entries,
-        matches=match_rows(eid),
+        matches=matches,
         rosters=rosters,
         standings=standings(eid),
         referees=query(
             "SELECT id,username FROM users WHERE role IN('organizer','referee') AND active=1"
         ),
         prizes=query("SELECT * FROM prizes WHERE event_id=? ORDER BY rank", (eid,)),
+        pending_count=pending_count,
+        approved_count=approved_count,
+        unfinished_count=unfinished_count,
     )
 
 

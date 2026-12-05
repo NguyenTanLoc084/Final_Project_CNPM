@@ -83,6 +83,9 @@ def create_app(config=None):
     app.jinja_env.filters["timevn"] = display_time
     app.jinja_env.filters["localinput"] = local_input
     app.jinja_env.filters["money"] = lambda n: f"{int(n):,}".replace(",", ".") + " ₫"
+    app.jinja_env.filters["team_color"] = (
+        lambda name: f"team-color-{sum(ord(ch) for ch in str(name or '')) % 8}"
+    )
     web = Blueprint("web", __name__)
 
     @web.get("/")
@@ -104,8 +107,22 @@ def create_app(config=None):
             for row in query("SELECT e.id,e.name,COUNT(*) n FROM entries x JOIN events e ON e.id=x.event_id WHERE x.status='pending' GROUP BY e.id ORDER BY e.id DESC LIMIT 3"):
                 tasks.append(dict(title=row["name"], detail=f'{row["n"]} hồ sơ cần duyệt', href=f'/events/{row["id"]}#teams'))
         if g.user and g.user["role"] == "referee":
-            for row in query("SELECT id,state FROM matches WHERE referee_id=? AND state IN ('live','scheduled') ORDER BY CASE state WHEN 'live' THEN 0 ELSE 1 END,starts LIMIT 3", (g.user["id"],)):
-                tasks.append(dict(title=f'Trận #{row["id"]}',detail=LABELS[row["state"]],href=f'/matches/{row["id"]}'))
+            for row in query(
+                """SELECT m.id,m.state,a.name a_name,b.name b_name,e.name event_name
+                FROM matches m JOIN events e ON e.id=m.event_id
+                LEFT JOIN teams a ON a.id=m.team_a LEFT JOIN teams b ON b.id=m.team_b
+                WHERE m.referee_id=? AND m.state IN ('live','scheduled')
+                ORDER BY CASE m.state WHEN 'live' THEN 0 ELSE 1 END,m.starts LIMIT 3""",
+                (g.user["id"],),
+            ):
+                pair = f"{row['a_name'] or 'Chờ đội'} vs {row['b_name'] or 'Chờ đội'}"
+                tasks.append(
+                    dict(
+                        title=f"Trận #{row['id']} · {pair}",
+                        detail=f"{LABELS[row['state']]} · {row['event_name']}",
+                        href=f"/matches/{row['id']}",
+                    )
+                )
         if g.user and g.user["role"] == "student":
             tasks.append(dict(title="Đội hình của bạn",detail="Lời mời, thành viên và hồ sơ đăng ký",href="/my-team"))
         return render_template("public/home.html", events=events, live=live, totals=totals, tasks=tasks)

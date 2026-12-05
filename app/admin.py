@@ -15,10 +15,21 @@ from .db import query, transaction, audit
 
 bp = Blueprint("admin", __name__)
 
+PERMISSION_META = [
+    ("admin", "Quản trị hệ thống", "Quản lý tài khoản, gán vai trò, khóa/mở tài khoản và danh mục Khoa/Lớp/Tướng."),
+    ("event", "Điều hành giải đấu", "Tạo/sửa giải, duyệt hồ sơ đội tuyển, xếp lịch, cấu hình thưởng, bổ sung quỹ và chốt giải."),
+    ("result", "Nhập kết quả thi đấu", "Bắt đầu trận và nhập kết quả ván, K/D/A cho trận được phân công (ngoại lệ K/D chỉ BTC)."),
+    ("audit", "Xem nhật ký hệ thống", "Tra cứu lịch sử thao tác nghiệp vụ chỉ đọc để đối soát."),
+    ("team", "Hồ sơ & Đội tuyển", "Cập nhật hồ sơ sinh viên, tạo đội, mời thành viên và đăng ký tham gia giải."),
+]
+
 
 @bp.get("/admin")
 def index():
     permission("admin")
+    role_perms = {}
+    for row in query("SELECT role, permission FROM role_permissions"):
+        role_perms.setdefault(row["role"], set()).add(row["permission"])
     return render_template(
         "admin/admin.html",
         users=query(
@@ -26,9 +37,12 @@ def index():
         ),
         heroes=query("SELECT * FROM heroes ORDER BY name"),
         classes=query(
-            "SELECT c.*,k.name college FROM classes c JOIN colleges k ON k.id=c.college_id"
+            "SELECT c.*,k.name college FROM classes c JOIN colleges k ON k.id=c.college_id ORDER BY k.name, c.name"
         ),
-        colleges=query("SELECT * FROM colleges"),
+        colleges=query("SELECT * FROM colleges ORDER BY name"),
+        role_perms=role_perms,
+        permission_meta=PERMISSION_META,
+        roles=["admin", "organizer", "referee", "student"],
     )
 
 
@@ -111,13 +125,26 @@ def hero(hid):
 def logs():
     permission("audit")
     page = integer(request.args.get("page", "1"), "Trang", 1, 100000)
-    return render_template(
-        "admin/audit.html",
-        logs=query(
+    action_filter = request.args.get("action", "").strip()
+    actions = [
+        r["action"] for r in query("SELECT DISTINCT action FROM audit ORDER BY action")
+    ]
+    if action_filter:
+        rows = query(
+            "SELECT a.*,u.username FROM audit a JOIN users u ON u.id=a.user_id WHERE a.action=? ORDER BY a.id DESC LIMIT 50 OFFSET ?",
+            (action_filter, (page - 1) * 50),
+        )
+    else:
+        rows = query(
             "SELECT a.*,u.username FROM audit a JOIN users u ON u.id=a.user_id ORDER BY a.id DESC LIMIT 50 OFFSET ?",
             ((page - 1) * 50,),
-        ),
+        )
+    return render_template(
+        "admin/audit.html",
+        logs=rows,
         page=page,
+        actions=actions,
+        selected_action=action_filter,
     )
 
 

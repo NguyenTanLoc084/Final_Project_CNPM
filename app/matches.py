@@ -32,6 +32,32 @@ def roster(mid):
     )
 
 
+@bp.get("/my-matches")
+def assigned():
+    """UI23: Danh sách trận đấu được phân công cho trọng tài, gom theo trạng thái."""
+    permission("result")
+    rows = query(
+        """SELECT m.*, r.name round_name, e.name event_name, e.status event_status,
+        a.name a_name, a.tag a_tag, b.name b_name, b.tag b_tag,
+        (SELECT COUNT(*) FROM games WHERE match_id=m.id AND winner_id=m.team_a) score_a,
+        (SELECT COUNT(*) FROM games WHERE match_id=m.id AND winner_id=m.team_b) score_b
+        FROM matches m
+        JOIN rounds r ON r.id=m.round_id
+        JOIN events e ON e.id=m.event_id
+        LEFT JOIN teams a ON a.id=m.team_a
+        LEFT JOIN teams b ON b.id=m.team_b
+        WHERE m.referee_id=?
+        ORDER BY CASE m.state WHEN 'live' THEN 0 WHEN 'scheduled' THEN 1 ELSE 2 END, m.starts, m.id""",
+        (g.user["id"],),
+    )
+    groups = {
+        "live": [m for m in rows if m["state"] == "live"],
+        "scheduled": [m for m in rows if m["state"] == "scheduled"],
+        "finished": [m for m in rows if m["state"] in ("finished", "bye")],
+    }
+    return render_template("manage/my_matches.html", groups=groups, total=len(rows))
+
+
 @bp.get("/matches/<int:mid>")
 def detail(mid):
     m = query(
