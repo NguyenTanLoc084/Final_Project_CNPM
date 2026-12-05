@@ -1,10 +1,11 @@
-"""Dữ liệu DEMO giả lập; không sử dụng MSSV thật. Idempotent, không xóa dữ liệu."""
+"""Dữ liệu DEMO giả lập phục vụ trình diễn và kiểm thử; idempotent, không ghi đè dữ liệu sẵn có."""
 
 from datetime import datetime, timedelta, timezone
 from werkzeug.security import generate_password_hash
-from .db import transaction, now
+from .db import transaction, now, notify, audit
 from .events import create_schedule
 from .matches import save_game
+from .reports import finalize
 
 PERMISSIONS = {
     "admin": ["admin", "audit"],
@@ -13,18 +14,78 @@ PERMISSIONS = {
     "student": ["team"],
 }
 
+HEROES = [
+    "Valhein", "Krixi", "Butterfly", "Thane", "Maloch",
+    "Violet", "Nakroth", "Alice", "Lauriel", "Yorn",
+    "Murad", "Tulen", "Florentino", "Elsu", "Hayate",
+    "Aoi", "Keera", "Kaine", "Paine", "Zuka",
+    "Aya", "Helen", "Gildur", "Grakk", "Lumburr",
+    "Liliana", "Raz", "Richter", "Omen", "Stuart",
+]
+
+STUDENTS_DEMO = [
+    # Đội 1: HCMUE Phoenix (PHX)
+    ("Nguyễn Minh Khôi", "Kaito"),
+    ("Trần Hoàng Nam", "NamLuu"),
+    ("Lê Quốc Bảo", "BaoQuoc"),
+    ("Phạm Gia Huy", "HuyG"),
+    ("Võ Thành Đạt", "DatVo99"),
+    ("Đỗ Anh Tuấn", "TuanMid"),
+    ("Bùi Nhật Minh", "MinhSupp"),
+    # Đội 2: Saigon Titans (TTN)
+    ("Huỳnh Tuấn Kiệt", "KietSG"),
+    ("Ngô Đức Thịnh", "ThinhAD"),
+    ("Dương Hải Đăng", "DangRung"),
+    ("Lý Trọng Nghĩa", "NghiaTop"),
+    ("Trịnh Công Danh", "DanhPro"),
+    ("Vũ Hoàng Long", "LongTitan"),
+    ("Phan Thế Anh", "AnhSP"),
+    # Đội 3: Cyber Wolves (WLF)
+    ("Đặng Hữu Phước", "PhuocWLF"),
+    ("Cao Minh Triết", "TrietKZ"),
+    ("Hồ Thanh Phong", "Phong99"),
+    ("Mai Xuân Trường", "TruongJgl"),
+    ("Tạ Quang Vinh", "VinhLane"),
+    ("Lâm Chí Khang", "KhangSub"),
+    ("Châu Gia Khánh", "KhanhMV"),
+    # Đội 4: Lotus Gaming (LTS)
+    ("Nguyễn Thảo Vy", "VyLotus"),
+    ("Trần Ngọc Hân", "HanMid"),
+    ("Lê Hoàng Phúc", "PhucLTS"),
+    ("Phạm Duy Khánh", "KhanhDK"),
+    ("Võ Nhật Hào", "HaoSP"),
+    ("Đinh Quốc Hưng", "HungAD"),
+    ("Tô Minh Quân", "QuanTop"),
+]
+
 
 def seed_demo():
     with transaction() as db:
         if db.execute("SELECT 1 FROM users LIMIT 1").fetchone():
             return False
+
         for role, perms in PERMISSIONS.items():
             for p in perms:
                 db.execute(
                     "INSERT OR IGNORE INTO role_permissions VALUES(?,?)", (role, p)
                 )
-        db.execute("INSERT INTO colleges VALUES(1,'Công nghệ thông tin')")
-        db.execute("INSERT INTO classes VALUES(1,1,'CNTT K50')")
+
+        for cid, cname in [
+            (1, "Công nghệ thông tin"),
+            (2, "Toán - Tin học"),
+            (3, "Vật lý"),
+        ]:
+            db.execute("INSERT INTO colleges VALUES(?,?)", (cid, cname))
+
+        for clid, cid, clname in [
+            (1, 1, "CNTT K50"),
+            (2, 1, "CNTT K49"),
+            (3, 2, "Sư phạm Tin K50"),
+            (4, 3, "Vật lý K50"),
+        ]:
+            db.execute("INSERT INTO classes VALUES(?,?,?)", (clid, cid, clname))
+
+        pw_hash = generate_password_hash("Arena@2026")
         for username, role in [
             ("admin", "admin"),
             ("btc", "organizer"),
@@ -32,45 +93,33 @@ def seed_demo():
         ]:
             db.execute(
                 "INSERT INTO users(username,password_hash,role) VALUES(?,?,?)",
-                (username, generate_password_hash("Arena@2026"), role),
+                (username, pw_hash, role),
             )
-        for hero in [
-            "Valhein",
-            "Krixi",
-            "Butterfly",
-            "Thane",
-            "Maloch",
-            "Violet",
-            "Nakroth",
-            "Alice",
-            "Lauriel",
-            "Yorn",
-        ]:
+
+        for hero in HEROES:
             db.execute("INSERT INTO heroes(name) VALUES(?)", (hero,))
-        names = [
+
+        team_specs = [
             ("HCMUE Phoenix", "PHX"),
             ("Saigon Titans", "TTN"),
             ("Cyber Wolves", "WLF"),
             ("Lotus Gaming", "LTS"),
         ]
-        for index, (name, tag) in enumerate(names):
+        for index, (name, tag) in enumerate(team_specs):
             members = []
             for j in range(7):
                 number = index * 7 + j + 1
+                full_name, ign = STUDENTS_DEMO[number - 1]
+                class_id = (number - 1) % 4 + 1
                 sid = db.execute(
-                    "INSERT INTO students(code,full_name,game_id,ign,class_id) VALUES(?,?,?,?,1)",
-                    (
-                        f"DEMO{number:03}",
-                        f"Sinh viên mẫu {number}",
-                        f"GAME{number:03}",
-                        f"{tag} · Player{j + 1}",
-                    ),
+                    "INSERT INTO students(code,full_name,game_id,ign,class_id) VALUES(?,?,?,?,?)",
+                    (f"DEMO{number:03}", full_name, f"GAME{number:03}", ign, class_id),
                 ).lastrowid
                 members.append(sid)
                 username = f"doitruong{index + 1}" if j == 0 else f"sv{number:02}"
                 db.execute(
                     "INSERT INTO users(username,password_hash,student_id,role) VALUES(?,?,?,'student')",
-                    (username, generate_password_hash("Arena@2026"), sid),
+                    (username, pw_hash, sid),
                 )
             tid = db.execute(
                 "INSERT INTO teams(name,tag,captain_id) VALUES(?,?,?)",
@@ -81,35 +130,49 @@ def seed_demo():
                     "INSERT INTO memberships(team_id,student_id,status) VALUES(?,?,'accepted')",
                     (tid, sid),
                 )
+
         n = datetime.now(timezone.utc)
         fmt = lambda d: d.strftime("%Y-%m-%dT%H:%M")
-        # First: locked registration, ready for schedule; second: live seeded; third: open demo.
+
+        # Giải 1: Đã khóa đăng ký, 4 đội duyệt, sẵn sàng xếp lịch (giữ nguyên cho bộ test)
         e1 = db.execute(
             "INSERT INTO events(name,format,status,opens,closes,pool) VALUES(?,'knockout','locked',?,?,5000000)",
-            (
-                "HCMUE Campus Cup",
-                fmt(n - timedelta(days=10)),
-                fmt(n - timedelta(days=1)),
-            ),
+            ("HCMUE Campus Cup", fmt(n - timedelta(days=10)), fmt(n - timedelta(days=1))),
         ).lastrowid
+
+        # Giải 2: Đang thi đấu vòng tròn, trận 1 đang live (1 ván), các trận sau chờ đấu
         e2 = db.execute(
             "INSERT INTO events(name,format,status,opens,closes,pool) VALUES(?,'roundrobin','locked',?,?,3000000)",
-            (
-                "Student League · Mùa thu",
-                fmt(n - timedelta(days=10)),
-                fmt(n - timedelta(days=1)),
-            ),
+            ("Student League · Mùa thu", fmt(n - timedelta(days=10)), fmt(n - timedelta(days=1))),
         ).lastrowid
+
+        # Giải 3: Mở đăng ký (chưa có hồ sơ để đội trưởng 1 thử đăng ký trong kiểm thử)
         db.execute(
             "INSERT INTO events(name,format,status,opens,closes,pool) VALUES(?,'knockout','open',?,?,2000000)",
-            (
-                "Freshman Open · Chào tân sinh viên",
-                fmt(n - timedelta(days=1)),
-                fmt(n + timedelta(days=30)),
-            ),
+            ("Freshman Open · Chào tân sinh viên", fmt(n - timedelta(days=1)), fmt(n + timedelta(days=30))),
         )
-        for eid in [e1, e2]:
-            for team in db.execute("SELECT * FROM teams").fetchall():
+
+        # Giải 4: Giải đã hoàn tất (loại trực tiếp 4 đội, đủ ván, KDA, xếp hạng & tiền thưởng)
+        e4 = db.execute(
+            "INSERT INTO events(name,format,status,opens,closes,pool) VALUES(?,'knockout','locked',?,?,6000000)",
+            ("Giải Mùa Xuân HCMUE 2026", fmt(n - timedelta(days=40)), fmt(n - timedelta(days=25))),
+        ).lastrowid
+
+        # Giải 5: Mở đăng ký có sẵn 2 hồ sơ chờ duyệt cho bảng việc BTC
+        e5 = db.execute(
+            "INSERT INTO events(name,format,status,opens,closes,pool) VALUES(?,'knockout','open',?,?,4000000)",
+            ("Cúp Câu lạc bộ Mở rộng", fmt(n - timedelta(days=2)), fmt(n + timedelta(days=20))),
+        ).lastrowid
+
+        # Giải 6: Bản nháp để BTC chỉnh điều lệ
+        db.execute(
+            "INSERT INTO events(name,format,status,opens,closes,pool) VALUES(?,'roundrobin','draft',?,?,2500000)",
+            ("Giải Giao hữu Khối Khoa học", fmt(n + timedelta(days=10)), fmt(n + timedelta(days=35))),
+        )
+
+        # Nộp và duyệt 4 đội cho giải 1, 2, 4
+        for eid in [e1, e2, e4]:
+            for team in db.execute("SELECT * FROM teams ORDER BY id").fetchall():
                 entry = db.execute(
                     "INSERT INTO entries(event_id,team_id,status,reviewer_id,created) VALUES(?,?,'approved',2,?)",
                     (eid, team["id"], now()),
@@ -124,12 +187,36 @@ def seed_demo():
                         "INSERT INTO rosters(entry_id,event_id,student_id,starter,holding) VALUES(?,?,?,?,1)",
                         (entry, eid, member[0], int(i < 5)),
                     )
-            for rank, amount in [
-                (1, 2000000 if eid == e2 else 3000000),
-                (2, 1000000 if eid == e2 else 2000000),
-            ]:
+            prizes_map = (
+                [(1, 3000000), (2, 2000000)]
+                if eid == e1
+                else [(1, 2000000), (2, 1000000)]
+                if eid == e2
+                else [(1, 3000000), (2, 2000000), (3, 500000)]
+            )
+            for rank, amount in prizes_map:
                 db.execute("INSERT INTO prizes VALUES(?,?,?)", (eid, rank, amount))
+
+        # 2 hồ sơ chờ duyệt cho giải 5 (để bảng việc BTC có dữ liệu thật)
+        for tid in (2, 3):
+            entry = db.execute(
+                "INSERT INTO entries(event_id,team_id,status,created) VALUES(?,?,'pending',?)",
+                (e5, tid, now()),
+            ).lastrowid
+            for i, member in enumerate(
+                db.execute(
+                    "SELECT student_id FROM memberships WHERE team_id=? ORDER BY student_id",
+                    (tid,),
+                ).fetchall()
+            ):
+                db.execute(
+                    "INSERT INTO rosters(entry_id,event_id,student_id,starter,holding) VALUES(?,?,?,?,1)",
+                    (entry, e5, member[0], int(i < 5)),
+                )
+
         organizer = db.execute("SELECT * FROM users WHERE username='btc'").fetchone()
+
+        # Lịch & ván 1 cho giải 2 (đang thi đấu)
         create_schedule(db, organizer, e2, 3, fmt(n + timedelta(days=1)), 3)
         db.execute("UPDATE events SET status='live' WHERE id=?", (e2,))
         m = db.execute(
@@ -137,21 +224,72 @@ def seed_demo():
         ).fetchone()
         db.execute("UPDATE matches SET state='live' WHERE id=?", (m["id"],))
         rows = []
+        hero_idx = 0
         for tid in [m["team_a"], m["team_b"]]:
             for sid in db.execute(
                 "SELECT r.student_id FROM rosters r JOIN entries e ON e.id=r.entry_id WHERE e.event_id=? AND e.team_id=? AND r.starter=1",
                 (e2, tid),
             ).fetchall():
+                hero_idx += 1
                 rows.append(
                     dict(
                         student_id=sid[0],
                         team_id=tid,
-                        hero_id=1,
-                        kills=2 if tid == m["team_a"] else 1,
-                        deaths=1 if tid == m["team_a"] else 2,
-                        assists=3,
-                        gold=8000,
+                        hero_id=hero_idx,
+                        kills=3 if tid == m["team_a"] else 1,
+                        deaths=1 if tid == m["team_a"] else 3,
+                        assists=4 if tid == m["team_a"] else 2,
+                        gold=9400 if tid == m["team_a"] else 7600,
                     )
                 )
-        save_game(db, organizer, m["id"], 1, 1, m["team_a"], 1100, rows)
+        save_game(db, organizer, m["id"], 1, 1, m["team_a"], 1140, rows)
+
+        # Hoàn tất toàn bộ giải 4 (loại trực tiếp quá khứ, để có nhánh đã hoàn tất, báo cáo chung cuộc & trận đã xong cho trọng tài)
+        create_schedule(db, organizer, e4, 3, fmt(n - timedelta(days=20)), 3)
+        db.execute("UPDATE events SET status='live' WHERE id=?", (e4,))
+        for mid_row in db.execute(
+            "SELECT id FROM matches WHERE event_id=? ORDER BY id", (e4,)
+        ).fetchall():
+            fm = db.execute("SELECT * FROM matches WHERE id=?", (mid_row["id"],)).fetchone()
+            if fm["state"] == "bye":
+                continue
+            db.execute("UPDATE matches SET state='live' WHERE id=?", (fm["id"],))
+            for game_no in (1, 2):
+                fresh = db.execute("SELECT * FROM matches WHERE id=?", (fm["id"],)).fetchone()
+                g_rows = []
+                h_i = game_no * 5
+                for tid in [fresh["team_a"], fresh["team_b"]]:
+                    for sid in db.execute(
+                        "SELECT r.student_id FROM rosters r JOIN entries e ON e.id=r.entry_id WHERE e.event_id=? AND e.team_id=? AND r.starter=1",
+                        (e4, tid),
+                    ).fetchall():
+                        h_i = (h_i % 20) + 1
+                        g_rows.append(
+                            dict(
+                                student_id=sid[0],
+                                team_id=tid,
+                                hero_id=h_i,
+                                kills=4 if tid == fresh["team_a"] else 2,
+                                deaths=2 if tid == fresh["team_a"] else 4,
+                                assists=5 if tid == fresh["team_a"] else 3,
+                                gold=10800 if tid == fresh["team_a"] else 8500,
+                            )
+                        )
+                save_game(
+                    db,
+                    organizer,
+                    fresh["id"],
+                    fresh["version"],
+                    game_no,
+                    fresh["team_a"],
+                    1080 + game_no * 90,
+                    g_rows,
+                )
+        finalize(db, organizer, e4, "Hai đội thua bán kết đồng hạng 3 theo điều lệ giải.")
+
+        # Thông báo mẫu & nhật ký bổ sung
+        notify(db, 4, "Hồ sơ đội HCMUE Phoenix tham gia HCMUE Campus Cup đã được BTC duyệt.")
+        notify(db, 3, "Bạn được phân công điều hành các trận đấu của giải Student League · Mùa thu.")
+        notify(db, 2, "Cúp Câu lạc bộ Mở rộng hiện có 2 hồ sơ mới đang chờ xét duyệt.")
+        audit(db, organizer, "seed.init", "demo", "Khởi tạo dữ liệu mẫu ARENA")
     return True
