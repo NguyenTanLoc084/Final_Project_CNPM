@@ -80,13 +80,6 @@ def create_app(config=None):
             labels=LABELS,
             csrf_field=csrf_field,
             csrf_token=auth.csrf_token,
-            unread=query(
-                'SELECT COUNT(*) n FROM notifications WHERE user_id=? AND "read"=0',
-                (g.user["id"],),
-                one=True,
-            )["n"]
-            if g.user
-            else 0,
         )
 
     app.jinja_env.filters["timevn"] = display_time

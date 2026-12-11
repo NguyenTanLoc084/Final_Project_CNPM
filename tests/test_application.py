@@ -73,7 +73,7 @@ def win(db, m, bo=None):
                 "/api/events/2/state",
             ],
         ),
-        (1, ["/admin", "/audit", "/notifications"]),
+        (1, ["/admin"]),
         (
             2,
             [
@@ -83,11 +83,10 @@ def win(db, m, bo=None):
                 "/events/2",
                 "/matches/1",
                 "/matches/1?game=1",
-                "/audit",
             ],
         ),
-        (3, ["/matches/1", "/notifications"]),
-        (4, ["/my-team", "/profile", "/events/3/register", "/notifications"]),
+        (3, ["/matches/1", "/my-matches"]),
+        (4, ["/my-team", "/profile", "/events/3/register"]),
     ],
 )
 def test_all_pages(client, login, uid, paths):
@@ -100,7 +99,7 @@ def test_all_pages(client, login, uid, paths):
 
 
 @pytest.mark.parametrize(
-    "path", ["/admin", "/audit", "/profile", "/my-team", "/events/new"]
+    "path", ["/admin", "/profile", "/my-team", "/events/new", "/my-matches"]
 )
 def test_private_pages_require_login(client, path):
     assert client.get(path).status_code == 401

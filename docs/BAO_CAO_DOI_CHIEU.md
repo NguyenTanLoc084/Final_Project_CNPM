@@ -53,8 +53,8 @@ Giữ nguyên 20 bảng trong `app/schema.sql` theo ánh xạ của Bảng 12 tr
 - `TAI_KHOAN`, `VAI_TRO`, `CHUC_NANG`, `PHAN_QUYEN` → `users`, `role_permissions`.
 - `NHAT_KY`, `THONG_BAO` → `audit`, `notifications`, bổ sung `login_limits` (chống thử đăng nhập sai quá 8 lần/5 phút).
 
-## 3. Các điểm khác biệt còn lại (ngoài phạm vi)
+## 3. Các điểm khác biệt còn lại (ngoài phạm vi / tinh gọn)
 
-1. **Logo đội tuyển (UI11):** Báo cáo ghi "dự kiến"; không làm chức năng tải ảnh lên máy chủ, thay bằng avatar chữ viết tắt kết hợp 8 lớp màu cố định không dùng `style` inline.
-2. **Chỉnh sửa ma trận phân quyền động (UI30):** Tab *Phân quyền* hiển thị ma trận chỉ đọc lấy từ bảng `role_permissions` nhằm giữ cố định tách biệt quyền Admin và BTC (RB15).
-3. **Hệ quản trị CSDL & triển khai:** Dùng SQLite chạy cục bộ thay cho SQL Server của kịch bản Lab 03.
+1. **Tinh gọn giao diện xoay quanh 4 chức năng chính:** Lược bỏ 2 trang phụ `/notifications` (UI32) và `/audit` (UI31) cùng tab ma trận phân quyền tĩnh trên UI (UI30) để giao diện tập trung vào 4 luồng nghiệp vụ cốt lõi (Hồ sơ & Đội → Giải & Đăng ký → Lịch/Nhánh & Nhập KDA → Tra cứu, Xếp hạng & Thưởng). Bảng `audit` vẫn tự động ghi vết các thao tác nghiệp vụ trong SQL Server.
+2. **Logo đội tuyển (UI11):** Báo cáo ghi "dự kiến"; không làm chức năng tải ảnh lên máy chủ, thay bằng avatar chữ viết tắt kết hợp 8 lớp màu cố định không dùng `style` inline.
+3. **Cơ sở dữ liệu SQL Server:** Chạy trực tiếp trên **SQL Server (`localhost`, CSDL `ARENA`)** với 20 bảng theo `app/schema_mssql.sql`.

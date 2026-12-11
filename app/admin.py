@@ -1,4 +1,4 @@
-"""Quản trị tài khoản, phân quyền, danh mục Khoa/Lớp/Tướng, nhật ký hệ thống và thông báo."""
+"""Quản trị nền tảng: quản lý tài khoản (vai trò/khóa) và danh mục Khoa, Lớp, Tướng."""
 
 from flask import (
     Blueprint,
@@ -15,21 +15,10 @@ from .db import query, transaction, audit
 
 bp = Blueprint("admin", __name__)
 
-PERMISSION_META = [
-    ("admin", "Quản trị hệ thống", "Quản lý tài khoản, gán vai trò, khóa/mở tài khoản và danh mục Khoa/Lớp/Tướng."),
-    ("event", "Điều hành giải đấu", "Tạo/sửa giải, duyệt hồ sơ đội tuyển, xếp lịch, cấu hình thưởng, bổ sung quỹ và chốt giải."),
-    ("result", "Nhập kết quả thi đấu", "Bắt đầu trận và nhập kết quả ván, K/D/A cho trận được phân công (ngoại lệ K/D chỉ BTC)."),
-    ("audit", "Xem nhật ký hệ thống", "Tra cứu lịch sử thao tác nghiệp vụ chỉ đọc để đối soát."),
-    ("team", "Hồ sơ & Đội tuyển", "Cập nhật hồ sơ sinh viên, tạo đội, mời thành viên và đăng ký tham gia giải."),
-]
-
 
 @bp.get("/admin")
 def index():
     permission("admin")
-    role_perms = {}
-    for row in query("SELECT role, permission FROM role_permissions"):
-        role_perms.setdefault(row["role"], set()).add(row["permission"])
     return render_template(
         "admin/admin.html",
         users=query(
@@ -40,8 +29,6 @@ def index():
             "SELECT c.*,k.name college FROM classes c JOIN colleges k ON k.id=c.college_id ORDER BY k.name, c.name"
         ),
         colleges=query("SELECT * FROM colleges ORDER BY name"),
-        role_perms=role_perms,
-        permission_meta=PERMISSION_META,
         roles=["admin", "organizer", "referee", "student"],
     )
 
@@ -80,7 +67,13 @@ def user(uid):
                 "Phải còn ít nhất một quản trị viên hoạt động.",
             )
         if not active or role not in ("organizer", "referee"):
-            require(not db.execute("SELECT 1 FROM matches m JOIN events e ON e.id=m.event_id WHERE m.referee_id=? AND e.status<>'finished' AND m.state IN ('scheduled','live')", (uid,)).fetchone(), "Tài khoản còn được phân công trận chưa kết thúc. Hãy đổi trọng tài trước.")
+            require(
+                not db.execute(
+                    "SELECT 1 FROM matches m JOIN events e ON e.id=m.event_id WHERE m.referee_id=? AND e.status<>'finished' AND m.state IN ('scheduled','live')",
+                    (uid,),
+                ).fetchone(),
+                "Tài khoản còn được phân công trận chưa kết thúc. Hãy đổi trọng tài trước.",
+            )
         db.execute("UPDATE users SET active=?,role=? WHERE id=?", (active, role, uid))
         audit(db, g.user, "user.update", uid, f"{role}:{active}")
     flash("Đã cập nhật tài khoản.", "success")
@@ -119,49 +112,3 @@ def hero(hid):
         audit(db, g.user, "hero.toggle", hid)
     flash("Đã đổi trạng thái tướng.", "success")
     return redirect(url_for("admin.index"))
-
-
-@bp.get("/audit")
-def logs():
-    permission("audit")
-    page = integer(request.args.get("page", "1"), "Trang", 1, 100000)
-    action_filter = request.args.get("action", "").strip()
-    actions = [
-        r["action"] for r in query("SELECT DISTINCT action FROM audit ORDER BY action")
-    ]
-    if action_filter:
-        rows = query(
-            "SELECT a.*,u.username FROM audit a JOIN users u ON u.id=a.user_id WHERE a.action=? ORDER BY a.id DESC LIMIT 50 OFFSET ?",
-            (action_filter, (page - 1) * 50),
-        )
-    else:
-        rows = query(
-            "SELECT a.*,u.username FROM audit a JOIN users u ON u.id=a.user_id ORDER BY a.id DESC LIMIT 50 OFFSET ?",
-            ((page - 1) * 50,),
-        )
-    return render_template(
-        "admin/audit.html",
-        logs=rows,
-        page=page,
-        actions=actions,
-        selected_action=action_filter,
-    )
-
-
-@bp.route("/notifications", methods=["GET", "POST"])
-def notifications():
-    if not g.user:
-        abort(401)
-    if request.method == "POST":
-        with transaction() as db:
-            db.execute(
-                'UPDATE notifications SET "read"=1 WHERE user_id=?', (g.user["id"],)
-            )
-        return redirect(url_for("admin.notifications"))
-    return render_template(
-        "account/notifications.html",
-        items=query(
-            "SELECT * FROM notifications WHERE user_id=? ORDER BY id DESC LIMIT 100",
-            (g.user["id"],),
-        ),
-    )

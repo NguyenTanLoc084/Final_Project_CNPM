@@ -1,6 +1,4 @@
-"""Kiểm thử bổ sung cho các màn hình mới (UI10, UI23, UI30) và bộ lọc nhật ký."""
-
-from app.db import get_db
+"""Kiểm thử bổ sung cho các màn hình trọng tâm (Danh sách đội, Trận phân công, màu avatar)."""
 
 
 def test_teams_directory_public_and_hides_mssv(client):
@@ -31,29 +29,6 @@ def test_my_matches_permissions_and_grouping(client, login):
 
     login(2)  # organizer
     assert client.get("/my-matches").status_code == 200
-
-
-def test_admin_permission_matrix_displayed(client, login):
-    login(1)
-    res = client.get("/admin")
-    assert res.status_code == 200
-    assert "Phân quyền theo vai trò".encode() in res.data
-    assert "role_permissions".encode() in res.data
-    assert "Điều hành giải đấu".encode() in res.data
-
-
-def test_audit_action_filter(client, login, app):
-    login(1)
-    with app.app_context():
-        db = get_db()
-        db.execute(
-            "INSERT INTO audit(user_id,action,entity,detail,created) VALUES(1,'user.update','4','student:1','2026-01-01T00:00')"
-        )
-        db.commit()
-    res = client.get("/audit?action=user.update")
-    assert res.status_code == 200
-    assert b"<td><code>user.update</code></td>" in res.data
-    assert b"<td><code>schedule.create</code></td>" not in res.data
 
 
 def test_team_color_filter_deterministic(app):

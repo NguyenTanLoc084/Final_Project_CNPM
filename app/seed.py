@@ -2,7 +2,7 @@
 
 from datetime import datetime, timedelta, timezone
 from werkzeug.security import generate_password_hash
-from .db import transaction, now, notify, audit
+from .db import transaction, now, audit
 from .events import create_schedule
 from .matches import save_game
 from .reports import finalize
@@ -294,9 +294,5 @@ def seed_demo():
                 )
         finalize(db, organizer, e4, "Hai đội thua bán kết đồng hạng 3 theo điều lệ giải.")
 
-        # Thông báo mẫu & nhật ký bổ sung
-        notify(db, 4, "Hồ sơ đội HCMUE Phoenix tham gia HCMUE Campus Cup đã được BTC duyệt.")
-        notify(db, 3, "Bạn được phân công điều hành các trận đấu của giải Student League · Mùa thu.")
-        notify(db, 2, "Cúp Câu lạc bộ Mở rộng hiện có 2 hồ sơ mới đang chờ xét duyệt.")
         audit(db, organizer, "seed.init", "demo", "Khởi tạo dữ liệu mẫu ARENA")
     return True

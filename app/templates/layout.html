@@ -28,52 +28,38 @@
     </a>
 
     <div class="nav-group">
-      <div class="nav-group-label">Giải đấu</div>
+      <div class="nav-group-label">Giải đấu &amp; Tra cứu</div>
       <nav class="nav-list">
-        <a class="nav-item" href="{{ url_for('web.home') }}">{{ icon('trophy') }}<span>Tổng quan</span></a>
+        <a class="nav-item" href="{{ url_for('web.home') }}">{{ icon('trophy') }}<span>Tổng quan giải</span></a>
         <a class="nav-item" href="{{ url_for('team.directory') }}">{{ icon('users') }}<span>Đội tuyển</span></a>
       </nav>
     </div>
 
     {% if g.user %}
     <div class="nav-group">
-      <div class="nav-group-label">Của tôi</div>
+      <div class="nav-group-label">Đội &amp; Hồ sơ</div>
       <nav class="nav-list">
         {% if g.user.role == 'student' %}
         <a class="nav-item" href="{{ url_for('team.mine') }}">{{ icon('shield') }}<span>Đội của tôi</span></a>
         <a class="nav-item" href="{{ url_for('auth.profile') }}">{{ icon('user') }}<span>Hồ sơ cá nhân</span></a>
         {% endif %}
-        {% if can('result') %}
-        <a class="nav-item" href="{{ url_for('match.assigned') }}">{{ icon('swords') }}<span>Trận phân công</span></a>
-        {% endif %}
-        <a class="nav-item" href="{{ url_for('admin.notifications') }}">
-          {{ icon('bell') }}
-          <span>Thông báo</span>
-          {% if unread %}<span class="nav-count">{{ unread }}</span>{% endif %}
-        </a>
         <a class="nav-item" href="{{ url_for('auth.password_form') }}">{{ icon('key') }}<span>Đổi mật khẩu</span></a>
       </nav>
     </div>
     {% endif %}
 
-    {% if can('event') %}
+    {% if can('result') or can('event') or can('admin') %}
     <div class="nav-group">
-      <div class="nav-group-label">Điều hành</div>
+      <div class="nav-group-label">Vận hành</div>
       <nav class="nav-list">
+        {% if can('result') %}
+        <a class="nav-item" href="{{ url_for('match.assigned') }}">{{ icon('swords') }}<span>Trận phân công</span></a>
+        {% endif %}
+        {% if can('event') %}
         <a class="nav-item" href="{{ url_for('event.create') }}">{{ icon('plus') }}<span>Tạo giải đấu</span></a>
-      </nav>
-    </div>
-    {% endif %}
-
-    {% if can('admin') or can('audit') %}
-    <div class="nav-group">
-      <div class="nav-group-label">Hệ thống</div>
-      <nav class="nav-list">
+        {% endif %}
         {% if can('admin') %}
         <a class="nav-item" href="{{ url_for('admin.index') }}">{{ icon('settings') }}<span>Quản trị</span></a>
-        {% endif %}
-        {% if can('audit') %}
-        <a class="nav-item" href="{{ url_for('admin.logs') }}">{{ icon('file-text') }}<span>Nhật ký hệ thống</span></a>
         {% endif %}
       </nav>
     </div>
@@ -102,10 +88,6 @@
         </button>
 
         {% if g.user %}
-        <a class="icon-btn" href="{{ url_for('admin.notifications') }}" aria-label="Thông báo{% if unread %} ({{ unread }} chưa đọc){% endif %}" title="Thông báo">
-          {{ icon('bell', 17) }}
-          {% if unread %}<span class="bell-badge">{{ unread }}</span>{% endif %}
-        </a>
         <div class="user-pill">
           <span class="user-avatar" aria-hidden="true">{{ (g.user.ign or g.user.username)[:1]|upper }}</span>
           <span class="user-meta">
@@ -136,7 +118,7 @@
     </main>
 
     <footer class="footer">
-      <span>ARENA · Hệ thống quản lý giải đấu Liên Quân Mobile sinh viên</span>
+      <span>ARENA · Quản lý giải đấu Liên Quân Mobile sinh viên</span>
       <span>Múi giờ hiển thị: Việt Nam (UTC+7)</span>
     </footer>
   </div>

@@ -2,7 +2,14 @@
 
 Phần mềm web quản lý giải đấu Liên Quân Mobile cấp trường (đồ án Nhập môn Công nghệ phần mềm, ĐH Sư phạm TP.HCM).  
 Xây dựng bằng **Python 3.11+ · Flask 3 · SQL Server (`pyodbc`) · Jinja2**, chạy hoàn toàn ngoại tuyến sau lần cài thư viện đầu tiên (không build step, không CDN).  
-Hỗ trợ 4 vai trò (Quản trị, Ban tổ chức, Trọng tài, Sinh viên/Đội trưởng), đầy đủ 34 màn hình (UI01–UI34) và 20 bảng trên **SQL Server** (`localhost`, CSDL `ARENA`).
+Hỗ trợ 4 vai trò (Quản trị, Ban tổ chức, Trọng tài, Sinh viên/Đội trưởng), xoay quanh **4 chức năng chính** và lưu trữ trực tiếp trên **SQL Server** (`localhost`, CSDL `ARENA`).
+
+## 4 chức năng chính
+
+1. **Tài khoản, Hồ sơ & Đội tuyển:** Đăng ký/đăng nhập, hồ sơ sinh viên (MSSV & Ingame ID duy nhất), danh sách đội tuyển công khai (`/teams`), lập đội và mời/duyệt thành viên (`/my-team`).
+2. **Giải đấu & Đăng ký / Duyệt hồ sơ:** BTC tạo/sửa giải, mở/khóa đăng ký; đội trưởng chốt **5 chính + 0–2 dự bị** (`/events/<id>/register`); BTC kiểm tra MSSV và duyệt/từ chối hồ sơ.
+3. **Xếp lịch, Nhánh đấu & Kết quả ván / KDA:** Tự động xếp lịch **Loại trực tiếp** (vẽ nhánh + tự đẩy đội thắng) hoặc **Vòng tròn**; trọng tài/BTC vào `/my-matches` và `/matches/<id>` nhập K/D/A 10 tuyển thủ kèm đối soát chéo Kills/Deaths.
+4. **Tra cứu công khai, Xếp hạng & Tổng kết thưởng:** Xem lịch/nhánh/tỷ số đồng bộ mỗi 8 giây (ẩn MSSV), tính bảng xếp hạng và KDA tổng, chia thưởng đồng hạng không vượt quỹ, chốt giải và xuất CSV / in PDF.
 
 ## Chạy nhanh (3 bước)
 
@@ -34,7 +41,7 @@ Mật khẩu chung: **`Arena@2026`** (dữ liệu giả phục vụ trình diễ
 
 | Tên đăng nhập | Vai trò | Phạm vi sử dụng |
 |---|---|---|
-| `admin` | Quản trị | Quản lý tài khoản, xem ma trận phân quyền, danh mục Khoa/Lớp/Tướng, nhật ký |
+| `admin` | Quản trị | Quản lý tài khoản (vai trò/khóa) và danh mục Khoa/Lớp/Tướng |
 | `btc` | Ban tổ chức | Tạo/sửa giải, duyệt hồ sơ, xếp lịch, nhập/sửa kết quả (gồm ngoại lệ K/D), chốt giải |
 | `trongtai` | Trọng tài | Xem trận được phân công (`/my-matches`), bắt đầu trận, nhập kết quả ván & KDA |
 | `doitruong1` … `doitruong4` | Sinh viên (Đội trưởng) | Quản lý đội, mời thành viên, đăng ký/rút hồ sơ giải (5 chính + 0–2 dự bị) |
