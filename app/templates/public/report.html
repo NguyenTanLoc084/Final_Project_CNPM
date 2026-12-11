@@ -1,45 +1,40 @@
 {% extends 'layout.html' %}
-{% from 'components/macros.html' import icon, badge %}
 
-{% block title %}Báo cáo · {{ event.name }} · ARENA{% endblock %}
-{% block breadcrumb %}
-  {{ icon('chevron-right', 14) }}
-  <a href="{{ url_for('event.detail', eid=event.id) }}">{{ event.name }}</a>
-  {{ icon('chevron-right', 14) }}
-  <span class="crumb-current">Báo cáo</span>
-{% endblock %}
+{% block title %}Báo cáo - {{ event.name }} - ARENA{% endblock %}
 
 {% block content %}
 <div class="page-head">
-  <div class="page-head-main">
+  <div>
     <div class="page-head-title">
       <h1>{{ event.name }}</h1>
-      {{ badge('finished' if event.status == 'finished' else 'pending', 'Chung cuộc' if event.status == 'finished' else 'Tạm thời') }}
+      <span class="badge {{ 'finished' if event.status == 'finished' else 'pending' }}">
+        {{ 'Chung cuộc' if event.status == 'finished' else 'Tạm thời' }}
+      </span>
     </div>
-    <p class="page-head-sub">{{ labels[event.format] }} · {{ labels[event.status] }}</p>
+    <p class="muted">{{ labels[event.format] }} · {{ labels[event.status] }}</p>
   </div>
-  <div class="page-head-actions no-print">
-    <a class="btn" href="{{ url_for('report.export', eid=event.id) }}">{{ icon('download', 15) }} Xuất CSV</a>
-    <button type="button" class="btn secondary" data-print>{{ icon('printer', 15) }} In / Lưu PDF</button>
-    <a class="btn ghost" href="{{ url_for('event.detail', eid=event.id) }}">{{ icon('arrow-left', 15) }} Về giải đấu</a>
+  <div class="actions no-print">
+    <a class="btn" href="{{ url_for('report.export', eid=event.id) }}">Xuất CSV</a>
+    <button type="button" class="btn secondary" data-print>In / Lưu PDF</button>
+    <a class="btn secondary" href="{{ url_for('event.detail', eid=event.id) }}">Về giải đấu</a>
   </div>
 </div>
 
-<section class="panel">
-  <div class="panel-head">
+<section class="card">
+  <div class="card-head">
     <h2>Bảng xếp hạng</h2>
-    <span>Tổng thưởng đã chốt: <strong class="money-gold">{{ total|money }}</strong></span>
+    <span>Tổng thưởng đã chốt: <strong class="money">{{ total|money }}</strong></span>
   </div>
   {% include 'public/_standings.html' %}
 </section>
 
-<section class="panel">
-  <div class="panel-head">
+<section class="card">
+  <div class="card-head">
     <h2>Thống kê KDA tuyển thủ</h2>
     <span class="muted">{{ players|length }} tuyển thủ</span>
   </div>
-  <p class="muted">KDA tổng = (ΣKills + ΣAssists) / max(1, ΣDeaths), tính trực tiếp từ dữ liệu gốc của tất cả ván đấu.</p>
-  <div class="table-scroll">
+  <p class="muted">KDA = (Tổng Kills + Tổng Assists) / max(1, Tổng Deaths), tính từ dữ liệu gốc.</p>
+  <div class="table-wrap">
     <table data-sortable>
       <thead>
         <tr>
@@ -64,9 +59,7 @@
           <td class="num kda-val" data-sort-val="{{ p.kda }}">{{ '%.2f'|format(p.kda) }}</td>
         </tr>
         {% else %}
-        <tr>
-          <td colspan="7" class="muted">Chưa có số liệu ván đấu.</td>
-        </tr>
+        <tr><td colspan="7" class="muted">Chưa có số liệu ván đấu.</td></tr>
         {% endfor %}
       </tbody>
     </table>

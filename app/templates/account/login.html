@@ -1,29 +1,16 @@
 {% extends 'layout.html' %}
 
-{% block title %}Đăng nhập · ARENA{% endblock %}
-{% block crumb %}Đăng nhập{% endblock %}
+{% block title %}Đăng nhập - ARENA{% endblock %}
 
 {% block content %}
-<section class="panel auth-center">
-  <div>
-    <h1>Đăng nhập</h1>
-    <p class="muted">Sử dụng tài khoản sinh viên hoặc nhân sự được cấp.</p>
-  </div>
-
+<section class="card auth-box">
+  <h1>Đăng nhập</h1>
   <form class="form-stack" method="post">
     {{ csrf_field() }}
-    <label>Tên đăng nhập
-      <input name="username" required maxlength="40" autocomplete="username" autofocus>
-    </label>
-    <label>Mật khẩu
-      <input name="password" type="password" required maxlength="128" autocomplete="current-password">
-    </label>
+    <label>Tên đăng nhập<input name="username" required maxlength="40" autocomplete="username" autofocus></label>
+    <label>Mật khẩu<input name="password" type="password" required maxlength="128" autocomplete="current-password"></label>
     <button type="submit" class="btn full">Đăng nhập</button>
   </form>
-
-  <p class="muted">
-    Chưa có tài khoản sinh viên?
-    <a class="text-link" href="{{ url_for('auth.register') }}">Đăng ký mới</a>
-  </p>
+  <p class="muted">Chưa có tài khoản? <a href="{{ url_for('auth.register') }}">Đăng ký sinh viên</a></p>
 </section>
 {% endblock %}

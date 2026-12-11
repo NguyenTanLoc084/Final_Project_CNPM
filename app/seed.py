@@ -1,4 +1,4 @@
-"""Dữ liệu DEMO giả lập phục vụ trình diễn và kiểm thử; idempotent, không ghi đè dữ liệu sẵn có."""
+"""Dữ liệu mẫu phục vụ chạy thử (không ghi đè dữ liệu đã có)."""
 
 from datetime import datetime, timedelta, timezone
 from werkzeug.security import generate_password_hash
@@ -141,37 +141,37 @@ def seed_demo():
         n = datetime.now(timezone.utc)
         fmt = lambda d: d.strftime("%Y-%m-%dT%H:%M")
 
-        # Giải 1: Đã khóa đăng ký, 4 đội duyệt, sẵn sàng xếp lịch (giữ nguyên cho bộ test)
+        # Các giải đấu mẫu ở đủ trạng thái
         e1 = db.execute(
             "INSERT INTO events(name,format,status,opens,closes,pool) VALUES(?,'knockout','locked',?,?,5000000)",
             ("HCMUE Campus Cup", fmt(n - timedelta(days=10)), fmt(n - timedelta(days=1))),
         ).lastrowid
 
-        # Giải 2: Đang thi đấu vòng tròn, trận 1 đang live (1 ván), các trận sau chờ đấu
+        # Giải vòng tròn đang thi đấu
         e2 = db.execute(
             "INSERT INTO events(name,format,status,opens,closes,pool) VALUES(?,'roundrobin','locked',?,?,3000000)",
             ("Student League · Mùa thu", fmt(n - timedelta(days=10)), fmt(n - timedelta(days=1))),
         ).lastrowid
 
-        # Giải 3: Mở đăng ký (chưa có hồ sơ để đội trưởng 1 thử đăng ký trong kiểm thử)
+        # Giải đang mở đăng ký
         db.execute(
             "INSERT INTO events(name,format,status,opens,closes,pool) VALUES(?,'knockout','open',?,?,2000000)",
             ("Freshman Open · Chào tân sinh viên", fmt(n - timedelta(days=1)), fmt(n + timedelta(days=30))),
         )
 
-        # Giải 4: Giải đã hoàn tất (loại trực tiếp 4 đội, đủ ván, KDA, xếp hạng & tiền thưởng)
+        # Giải loại trực tiếp đã kết thúc
         e4 = db.execute(
             "INSERT INTO events(name,format,status,opens,closes,pool) VALUES(?,'knockout','locked',?,?,6000000)",
             ("Giải Mùa Xuân HCMUE 2026", fmt(n - timedelta(days=40)), fmt(n - timedelta(days=25))),
         ).lastrowid
 
-        # Giải 5: Mở đăng ký có sẵn 2 hồ sơ chờ duyệt cho bảng việc BTC
+        # Giải mở đăng ký có sẵn hồ sơ chờ duyệt
         e5 = db.execute(
             "INSERT INTO events(name,format,status,opens,closes,pool) VALUES(?,'knockout','open',?,?,4000000)",
             ("Cúp Câu lạc bộ Mở rộng", fmt(n - timedelta(days=2)), fmt(n + timedelta(days=20))),
         ).lastrowid
 
-        # Giải 6: Bản nháp để BTC chỉnh điều lệ
+        # Giải bản nháp
         db.execute(
             "INSERT INTO events(name,format,status,opens,closes,pool) VALUES(?,'roundrobin','draft',?,?,2500000)",
             ("Giải Giao hữu Khối Khoa học", fmt(n + timedelta(days=10)), fmt(n + timedelta(days=35))),
@@ -251,7 +251,7 @@ def seed_demo():
                 )
         save_game(db, organizer, m["id"], 1, 1, m["team_a"], 1140, rows)
 
-        # Hoàn tất toàn bộ giải 4 (loại trực tiếp quá khứ, để có nhánh đã hoàn tất, báo cáo chung cuộc & trận đã xong cho trọng tài)
+        # Chạy xong các trận của giải 4 để có dữ liệu xếp hạng và thưởng mẫu
         create_schedule(db, organizer, e4, 3, fmt(n - timedelta(days=20)), 3)
         db.execute("UPDATE events SET status='live' WHERE id=?", (e4,))
         for mid_row in db.execute(

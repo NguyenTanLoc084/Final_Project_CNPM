@@ -1,53 +1,35 @@
 {% extends 'layout.html' %}
 
-{% block title %}Đăng ký tài khoản sinh viên · ARENA{% endblock %}
-{% block crumb %}Đăng ký{% endblock %}
+{% block title %}Đăng ký sinh viên - ARENA{% endblock %}
 
 {% block content %}
 <div class="page-head">
-  <div class="page-head-main">
+  <div>
     <h1>Đăng ký tài khoản sinh viên</h1>
-    <p class="page-head-sub">Mỗi MSSV và Ingame ID chỉ liên kết với một hồ sơ duy nhất.</p>
+    <p class="muted">Mỗi MSSV và Ingame ID chỉ liên kết với một tài khoản duy nhất.</p>
   </div>
 </div>
 
-<section class="panel form-width">
+<section class="card form-box">
   <form class="form-stack" method="post">
     {{ csrf_field() }}
     <div class="form-grid">
-      <label>Họ và tên
-        <input name="full_name" required maxlength="120">
-      </label>
-      <label>Mã số sinh viên (MSSV)
-        <input name="code" required maxlength="30">
-      </label>
-      <label>Ingame ID (duy nhất)
-        <input name="game_id" required maxlength="64">
-      </label>
-      <label>Tên hiển thị trong game (IGN)
-        <input name="ign" required maxlength="80">
-      </label>
-      <label>Lớp sinh hoạt
+      <label>Họ và tên<input name="full_name" required maxlength="120"></label>
+      <label>MSSV<input name="code" required maxlength="30"></label>
+      <label>Ingame ID<input name="game_id" required maxlength="64"></label>
+      <label>Tên trong game (IGN)<input name="ign" required maxlength="80"></label>
+      <label>Lớp
         <select name="class_id" required>
-          {% for c in classes %}
-          <option value="{{ c.id }}">{{ c.name }}</option>
-          {% endfor %}
+          {% for c in classes %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
         </select>
       </label>
-      <label>Tên đăng nhập
-        <input name="username" required maxlength="40" autocomplete="username">
-      </label>
-      <label>Mật khẩu (8–128 ký tự)
-        <input name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
-      </label>
-      <label>Nhập lại mật khẩu
-        <input name="confirm" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
-      </label>
+      <label>Tên đăng nhập<input name="username" required maxlength="40" autocomplete="username"></label>
+      <label>Mật khẩu (8–128 ký tự)<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password"></label>
+      <label>Nhập lại mật khẩu<input name="confirm" type="password" required minlength="8" maxlength="128" autocomplete="new-password"></label>
     </div>
-    <p class="muted">Tài khoản đăng ký tự do chỉ có vai trò Sinh viên.</p>
     <div class="actions">
       <button type="submit" class="btn">Tạo tài khoản</button>
-      <a class="btn secondary" href="{{ url_for('auth.login') }}">Đã có tài khoản</a>
+      <a class="btn secondary" href="{{ url_for('auth.login') }}">Đăng nhập</a>
     </div>
   </form>
 </section>

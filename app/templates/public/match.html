@@ -1,75 +1,46 @@
 {% extends 'layout.html' %}
-{% from 'components/macros.html' import icon, badge, avatar, empty_state %}
 
-{% block title %}Trận #{{ match.id }} · {{ match.event_name }} · ARENA{% endblock %}
-{% block breadcrumb %}
-  {{ icon('chevron-right', 14) }}
-  <a href="{{ url_for('event.detail', eid=match.event_id) }}">{{ match.event_name }}</a>
-  {{ icon('chevron-right', 14) }}
-  <span class="crumb-current">Trận #{{ match.id }}</span>
-{% endblock %}
-
-{% block scripts %}
-  <script defer src="{{ url_for('static', filename='js/forms.js') }}"></script>
-{% endblock %}
+{% block title %}Trận #{{ match.id }} - {{ match.event_name }} - ARENA{% endblock %}
 
 {% block content %}
 <div class="page-head">
-  <div class="page-head-main">
+  <div>
     <div class="page-head-title">
       <h1>{{ match.round_name }} · Trận #{{ match.id }}</h1>
-      {{ badge(match.state, labels[match.state]) }}
+      <span class="badge {{ match.state }}">{{ labels[match.state] }}</span>
     </div>
-    <p class="page-head-sub">{{ match.starts|timevn }} · Bo{{ match.best_of }} (thắng {{ match.best_of // 2 + 1 }} ván)</p>
+    <p class="muted">
+      <a href="{{ url_for('event.detail', eid=match.event_id) }}">{{ match.event_name }}</a>
+      · {{ match.starts|timevn }} · Bo{{ match.best_of }}
+    </p>
   </div>
-  <div class="page-head-actions">
+  <div class="actions">
     {% if editable and match.state == 'scheduled' and match.team_a and match.team_b and match.event_status == 'live' %}
     <form method="post" action="{{ url_for('match.start', mid=match.id) }}" data-confirm="Bắt đầu trận đấu #{{ match.id }}?">
       {{ csrf_field() }}
-      <button type="submit" class="btn">{{ icon('play', 15) }} Bắt đầu trận đấu</button>
+      <button type="submit" class="btn">Bắt đầu trận</button>
     </form>
     {% endif %}
-    <a class="btn secondary" href="{{ url_for('event.detail', eid=match.event_id) }}">{{ icon('arrow-left', 15) }} Về giải đấu</a>
+    <a class="btn secondary" href="{{ url_for('event.detail', eid=match.event_id) }}">Về giải đấu</a>
   </div>
 </div>
 
-{# Thanh tỷ số gọn #}
 {% set score_a = games|selectattr('winner_id', 'equalto', match.team_a)|list|length %}
 {% set score_b = games|selectattr('winner_id', 'equalto', match.team_b)|list|length %}
-<section class="scoreboard" aria-label="Tỷ số trận đấu">
-  <div class="sb-team">
-    {{ avatar(match.a_name or 'A', match.a_tag or 'A', 'lg') }}
-    <h2>{{ match.a_name or 'Chờ đội thắng' }}</h2>
-  </div>
-  <div class="sb-center">
+<section class="scoreboard">
+  <div><strong>{{ match.a_name or 'Chờ đội thắng' }}</strong></div>
+  <div>
     <div class="sb-score">{{ score_a }} : {{ score_b }}</div>
-    <small>Bo{{ match.best_of }} · Cần {{ match.best_of // 2 + 1 }} ván thắng</small>
+    <span class="muted">Bo{{ match.best_of }} (thắng {{ match.best_of // 2 + 1 }} ván)</span>
   </div>
-  <div class="sb-team right">
-    {{ avatar(match.b_name or 'B', match.b_tag or 'B', 'lg') }}
-    <h2>{{ match.b_name or 'Chờ đội thắng' }}</h2>
-  </div>
+  <div><strong>{{ match.b_name or 'Chờ đội thắng' }}</strong></div>
 </section>
 
-{# Dải chip từng ván #}
-{% if games %}
-<div class="game-chips" aria-label="Các ván đã ghi nhận">
-  {% for v in games %}
-  <a class="game-chip {{ 'active' if editing and editing.number == v.number }}"
-     href="{{ url_for('match.detail', mid=match.id, game=v.number) if (editable and match.event_status == 'live') else '#game-' ~ v.number }}">
-    {{ icon('check', 13) }}
-    <span>Ván {{ v.number }} · {{ v.winner_name }} thắng</span>
-  </a>
-  {% endfor %}
-</div>
-{% endif %}
-
-{# Biểu mẫu nhập / sửa kết quả ván đấu và KDA #}
 {% if editable and (match.state == 'live' or editing) and match.event_status == 'live' %}
-<section class="panel">
-  <div class="panel-head">
+<section class="card">
+  <div class="card-head">
     <h2>{{ 'Sửa kết quả ván ' ~ editing.number if editing else 'Nhập kết quả ván ' ~ (games|length + 1) }}</h2>
-    <span class="muted">Phiên bản v{{ match.version }} · Ctrl + Enter để lưu</span>
+    <span class="muted">Ctrl + Enter để lưu</span>
   </div>
 
   <form class="form-stack" method="post" action="{{ url_for('match.save', mid=match.id) }}" id="kda-form"
@@ -80,40 +51,33 @@
     <input type="hidden" name="number" value="{{ editing.number if editing else games|length + 1 }}">
 
     <div class="form-grid">
-      <label>Đội thắng ván (chọn theo phá nhà chính / đầu hàng)
+      <label>Đội thắng ván
         <select name="winner" required>
           <option value="">Chọn đội thắng</option>
           <option value="{{ match.team_a }}" {{ 'selected' if editing and editing.winner_id == match.team_a }}>{{ match.a_name }}</option>
           <option value="{{ match.team_b }}" {{ 'selected' if editing and editing.winner_id == match.team_b }}>{{ match.b_name }}</option>
         </select>
       </label>
-      <label>Thời lượng ván (giây)
+      <label>Thời lượng (giây)
         <input type="number" name="duration" required min="1" max="86400" value="{{ editing.duration if editing else 1200 }}">
       </label>
     </div>
 
-    <div id="lineup-feedback" class="notice info" aria-live="polite"></div>
+    <div id="lineup-feedback" class="notice"></div>
 
-    {# Tách 2 khối riêng theo từng đội #}
-    {% for tid, tname, ttag in [(match.team_a, match.a_name, match.a_tag), (match.team_b, match.b_name, match.b_tag)] %}
-    <div class="kda-team-block">
-      <div class="kda-team-head">
-        <div class="team-cell">
-          {{ avatar(tname, ttag, 'sm') }}
-          <span>{{ tname }}</span>
-        </div>
-        <span class="muted">Chọn đúng 5 người ra sân (có thể dùng dự bị thay chính)</span>
-      </div>
-      <div class="table-scroll">
+    {% for tid, tname in [(match.team_a, match.a_name), (match.team_b, match.b_name)] %}
+    <div>
+      <h3>{{ tname }} <span class="muted">(chọn đúng 5 người ra sân)</span></h3>
+      <div class="table-wrap">
         <table class="kda-table">
           <thead>
             <tr>
-              <th>Ra sân</th>
+              <th>Chọn</th>
               <th>Tuyển thủ</th>
               <th>Tướng</th>
-              <th class="num">Kills</th>
-              <th class="num">Deaths</th>
-              <th class="num">Assists</th>
+              <th class="num">K</th>
+              <th class="num">D</th>
+              <th class="num">A</th>
               <th class="num">Vàng</th>
             </tr>
           </thead>
@@ -121,29 +85,23 @@
             {% for p in players if p.team_id == tid %}
             {% set v = values.get(p.id) %}
             <tr>
-              <td>
-                <input type="checkbox" name="selected" value="{{ p.id }}" {{ 'checked' if (v if editing else p.starter) }} aria-label="{{ p.ign }} ra sân">
-              </td>
+              <td><input type="checkbox" name="selected" value="{{ p.id }}" {{ 'checked' if (v if editing else p.starter) }}></td>
               <td>
                 <strong>{{ p.ign }}</strong>
                 <small>{{ 'Chính' if p.starter else 'Dự bị' }}</small>
                 <input type="hidden" name="team_{{ p.id }}" value="{{ p.team_id }}">
               </td>
               <td>
-                <select name="hero_{{ p.id }}" aria-label="Tướng {{ p.ign }}">
+                <select name="hero_{{ p.id }}">
                   {% for h in heroes %}
                   <option value="{{ h.id }}" {{ 'selected' if v and v.hero_id == h.id }}>{{ h.name }}{{ ' (ngừng sử dụng)' if not h.active }}</option>
                   {% endfor %}
                 </select>
               </td>
               {% for key, col in [('k', 'kills'), ('d', 'deaths'), ('a', 'assists')] %}
-              <td class="num">
-                <input type="number" name="{{ key }}_{{ p.id }}" min="0" max="1000" value="{{ v[col] if v else 0 }}" aria-label="{{ col }} {{ p.ign }}">
-              </td>
+              <td class="num"><input type="number" name="{{ key }}_{{ p.id }}" min="0" max="1000" value="{{ v[col] if v else 0 }}"></td>
               {% endfor %}
-              <td class="num">
-                <input type="number" name="g_{{ p.id }}" min="0" max="1000000" value="{{ v.gold if v and v.gold is not none else '' }}" aria-label="Vàng {{ p.ign }}">
-              </td>
+              <td class="num"><input type="number" name="g_{{ p.id }}" min="0" max="1000000" value="{{ v.gold if v and v.gold is not none else '' }}"></td>
             </tr>
             {% endfor %}
           </tbody>
@@ -152,106 +110,76 @@
     </div>
     {% endfor %}
 
-    {# Hàng đối soát tổng Kills/Deaths trực tiếp #}
-    <div id="kd-totals" class="kda-totals" aria-live="polite"></div>
+    <div id="kd-totals" class="notice"></div>
 
     {% if g.user.role == 'organizer' %}
-    <label>Lý do xác nhận ngoại lệ K/D (chỉ dành cho BTC khi tổng K/D chênh lệch)
-      <textarea name="exception" maxlength="500" rows="2" placeholder="Nhập ít nhất 5 ký tự khi có căn cứ cho số liệu chênh lệch (ví dụ: hạ gục bởi trụ)">{{ editing.exception_reason if editing else '' }}</textarea>
+    <label>Lý do ngoại lệ K/D (chỉ BTC khi tổng K/D lệch)
+      <textarea name="exception" maxlength="500" rows="2" placeholder="Nhập ≥ 5 ký tự nếu xác nhận ngoại lệ">{{ editing.exception_reason if editing else '' }}</textarea>
     </label>
     {% endif %}
 
-    <div class="sticky-bar">
-      <span class="muted">Máy chủ sẽ kiểm tra lại 10 tuyển thủ, K/D chéo và chống ghi đè bằng phiên bản trận.</span>
-      <div class="actions">
-        {% if editing %}
-        <a class="btn secondary" href="{{ url_for('match.detail', mid=match.id) }}">Hủy sửa</a>
-        {% endif %}
-        <button type="submit" class="btn">{{ 'Lưu thay đổi ván' if editing else 'Lưu kết quả ván' }}</button>
-      </div>
+    <div class="actions">
+      <button type="submit" class="btn">{{ 'Lưu thay đổi' if editing else 'Lưu kết quả ván' }}</button>
+      {% if editing %}<a class="btn secondary" href="{{ url_for('match.detail', mid=match.id) }}">Hủy sửa</a>{% endif %}
     </div>
   </form>
 </section>
 {% endif %}
 
-{# Lịch sử các ván đã lưu #}
-<section class="panel">
-  <div class="panel-head">
-    <h2>Chi tiết từng ván đấu</h2>
-    <span class="muted">{{ games|length }} ván đã lưu</span>
-  </div>
+<section class="card">
+  <h2>Kết quả từng ván</h2>
   {% for v in games %}
-  <details id="game-{{ v.number }}" {{ 'open' if loop.last }}>
-    <summary>
-      <span>Ván {{ v.number }} · <strong>{{ v.winner_name }} thắng</strong> · {{ v.duration // 60 }} phút {{ v.duration % 60 }} giây</span>
-    </summary>
-    <div class="table-scroll">
+  <details {{ 'open' if loop.last }}>
+    <summary>Ván {{ v.number }} · <strong>{{ v.winner_name }} thắng</strong> · {{ v.duration // 60 }}p {{ v.duration % 60 }}s</summary>
+    <div class="table-wrap">
       <table>
         <thead>
-          <tr>
-            <th>Tuyển thủ</th>
-            <th>Tướng</th>
-            <th class="num">K / D / A</th>
-            <th class="num">Vàng</th>
-          </tr>
+          <tr><th>Tuyển thủ</th><th>Tướng</th><th class="num">K / D / A</th><th class="num">Vàng</th></tr>
         </thead>
         <tbody>
           {% for s in stats if s.game_id == v.id %}
           <tr>
             <td><strong>{{ s.ign }}</strong></td>
             <td>{{ s.hero_name }}</td>
-            <td class="num tabular">{{ s.kills }} / {{ s.deaths }} / {{ s.assists }}</td>
-            <td class="num tabular">{{ s.gold if s.gold is not none else '—' }}</td>
+            <td class="num">{{ s.kills }} / {{ s.deaths }} / {{ s.assists }}</td>
+            <td class="num">{{ s.gold if s.gold is not none else '—' }}</td>
           </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
-    {% if v.exception_reason %}
-    <p class="muted">Ngoại lệ K/D đã ghi nhận: {{ v.exception_reason }}</p>
-    {% endif %}
+    {% if v.exception_reason %}<p class="muted">Ngoại lệ: {{ v.exception_reason }}</p>{% endif %}
     {% if editable and match.event_status == 'live' %}
-    <div class="actions">
-      <a class="btn secondary small" href="{{ url_for('match.detail', mid=match.id, game=v.number) }}">Sửa kết quả ván {{ v.number }}</a>
-    </div>
+    <div class="actions"><a class="btn secondary small" href="{{ url_for('match.detail', mid=match.id, game=v.number) }}">Sửa ván {{ v.number }}</a></div>
     {% endif %}
   </details>
   {% else %}
-    {{ empty_state('Chưa có kết quả ván đấu', 'Miễn vòng: không phát sinh ván hoặc KDA.' if match.state == 'bye' else 'Kết quả từng ván sẽ hiển thị sau khi trọng tài cập nhật.', 'swords') }}
+  <div class="empty">{{ 'Miễn vòng.' if match.state == 'bye' else 'Chưa có kết quả ván đấu.' }}</div>
   {% endfor %}
 </section>
 
-{# Điều chỉnh lịch và trọng tài (BTC, trận chưa bắt đầu) #}
 {% if can('event') and match.state == 'scheduled' %}
-<section class="panel">
+<section class="card">
   <details>
-    <summary>Điều chỉnh giờ thi đấu, Bo và trọng tài</summary>
-    <form class="form-stack" method="post" action="{{ url_for('event.edit_schedule', mid=match.id) }}" data-confirm="Lưu lịch thi đấu mới cho trận #{{ match.id }}?">
+    <summary>Chỉnh giờ thi đấu, Bo và trọng tài</summary>
+    <form class="form-stack" method="post" action="{{ url_for('event.edit_schedule', mid=match.id) }}" data-confirm="Lưu lịch mới cho trận #{{ match.id }}?">
       {{ csrf_field() }}
       <div class="form-grid">
-        <label>Bắt đầu (giờ Việt Nam)
-          <input type="datetime-local" name="starts" required value="{{ match.starts|localinput }}">
-        </label>
-        <label>Kết thúc dự kiến
-          <input type="datetime-local" name="ends" required value="{{ match.ends|localinput }}">
-        </label>
+        <label>Bắt đầu (UTC+7)<input type="datetime-local" name="starts" required value="{{ match.starts|localinput }}"></label>
+        <label>Kết thúc dự kiến<input type="datetime-local" name="ends" required value="{{ match.ends|localinput }}"></label>
         <label>Trọng tài
           <select name="referee_id">
-            {% for r in referees %}
-            <option value="{{ r.id }}" {{ 'selected' if r.id == match.referee_id }}>{{ r.username }}</option>
-            {% endfor %}
+            {% for r in referees %}<option value="{{ r.id }}" {{ 'selected' if r.id == match.referee_id }}>{{ r.username }}</option>{% endfor %}
           </select>
         </label>
-        <label>Thể thức Bo
+        <label>Bo
           <select name="best_of">
             <option value="3" {{ 'selected' if match.best_of == 3 }}>Bo3</option>
             <option value="5" {{ 'selected' if match.best_of == 5 }}>Bo5</option>
           </select>
         </label>
       </div>
-      <div class="actions">
-        <button type="submit" class="btn secondary">Lưu lịch thi đấu</button>
-      </div>
+      <div class="actions"><button type="submit" class="btn secondary">Lưu lịch</button></div>
     </form>
   </details>
 </section>

@@ -25,7 +25,6 @@ def team_locked(db, team_id):
 
 @bp.get("/teams")
 def directory():
-    """UI10: Danh sách đội tuyển công khai (tuyệt đối ẩn MSSV)."""
     rows = query(
         """SELECT t.id, t.name, t.tag, s.ign captain_ign,
         (SELECT COUNT(*) FROM memberships m WHERE m.team_id=t.id AND m.status='accepted') member_count

@@ -1,32 +1,24 @@
 {% extends 'layout.html' %}
 
-{% block title %}Hồ sơ cá nhân · ARENA{% endblock %}
-{% block crumb %}Hồ sơ cá nhân{% endblock %}
+{% block title %}Hồ sơ cá nhân - ARENA{% endblock %}
 
 {% block content %}
 <div class="page-head">
-  <div class="page-head-main">
+  <div>
     <h1>Hồ sơ cá nhân</h1>
-    <p class="page-head-sub">MSSV: <code>{{ profile.code }}</code> · Lớp: {{ profile.class_name }}</p>
+    <p class="muted">MSSV: <code>{{ profile.code }}</code> · Lớp: {{ profile.class_name }}</p>
   </div>
 </div>
 
-<section class="panel form-width">
-  <h2>Thông tin tuyển thủ</h2>
+<section class="card form-box">
   <form class="form-stack" method="post">
     {{ csrf_field() }}
-    <label>Họ và tên
-      <input name="full_name" required maxlength="120" value="{{ profile.full_name }}">
-    </label>
-    <label>Tên trong game (IGN)
-      <input name="ign" required maxlength="80" value="{{ profile.ign }}">
-    </label>
-    <label>Ingame ID
-      <input name="game_id" required maxlength="64" value="{{ profile.game_id }}">
-    </label>
-    <p class="muted">Không thể đổi Ingame ID khi bạn đang giữ chỗ trong một hồ sơ giải chưa kết thúc.</p>
+    <label>Họ và tên<input name="full_name" required maxlength="120" value="{{ profile.full_name }}"></label>
+    <label>Tên trong game (IGN)<input name="ign" required maxlength="80" value="{{ profile.ign }}"></label>
+    <label>Ingame ID<input name="game_id" required maxlength="64" value="{{ profile.game_id }}"></label>
+    <p class="muted">Không thể đổi Ingame ID khi đang giữ chỗ trong một giải chưa kết thúc.</p>
     <div class="actions">
-      <button type="submit" class="btn">Lưu thay đổi</button>
+      <button type="submit" class="btn">Lưu hồ sơ</button>
       <a class="btn secondary" href="{{ url_for('auth.password_form') }}">Đổi mật khẩu</a>
     </div>
   </form>

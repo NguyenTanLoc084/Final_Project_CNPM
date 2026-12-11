@@ -1,5 +1,4 @@
-{% from 'components/macros.html' import avatar %}
-<div class="table-scroll">
+<div class="table-wrap">
   <table data-sortable>
     <thead>
       <tr>
@@ -17,12 +16,10 @@
     <tbody>
       {% for s in standings %}
       <tr>
-        <td data-sort-val="{{ s.rank or 999 }}">
-          <span class="rank-num {{ 'rank-1' if s.rank == 1 }}">{{ s.rank or '—' }}</span>
-        </td>
+        <td data-sort-val="{{ s.rank or 999 }}"><strong>{{ s.rank or '—' }}</strong></td>
         <td data-sort-val="{{ s.name }}">
           <div class="team-cell">
-            {{ avatar(s.name, s.tag, 'sm') }}
+            <span class="team-avatar {{ s.name|team_color }}">{{ s.tag[:3] }}</span>
             <strong>{{ s.name }}</strong>
           </div>
         </td>
@@ -33,13 +30,11 @@
         </td>
         <td class="num" data-sort-val="{{ s.diff }}">{{ '%+d'|format(s.diff) }}</td>
         {% if event.status == 'finished' %}
-        <td class="num money-gold" data-sort-val="{{ s.amount }}">{{ s.amount|money }}</td>
+        <td class="num money" data-sort-val="{{ s.amount }}">{{ s.amount|money }}</td>
         {% endif %}
       </tr>
       {% else %}
-      <tr>
-        <td colspan="7" class="muted">Chưa có đội tuyển được duyệt.</td>
-      </tr>
+      <tr><td colspan="7" class="muted">Chưa có đội tuyển được duyệt.</td></tr>
       {% endfor %}
     </tbody>
   </table>

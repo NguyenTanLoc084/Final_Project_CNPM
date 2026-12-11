@@ -34,7 +34,6 @@ def roster(mid):
 
 @bp.get("/my-matches")
 def assigned():
-    """UI23: Danh sách trận đấu được phân công cho trọng tài, gom theo trạng thái."""
     permission("result")
     rows = query(
         """SELECT m.*, r.name round_name, e.name event_name, e.status event_status,

@@ -1,29 +1,23 @@
 {% extends 'layout.html' %}
-{% from 'components/macros.html' import icon, avatar, empty_state %}
 
-{% block title %}Danh sách đội tuyển · ARENA{% endblock %}
-{% block crumb %}Đội tuyển{% endblock %}
+{% block title %}Danh sách đội tuyển - ARENA{% endblock %}
 
 {% block content %}
 <div class="page-head">
-  <div class="page-head-main">
+  <div>
     <h1>Danh sách đội tuyển</h1>
-    <p class="page-head-sub">Các đội đang hoạt động trong hệ thống, đội trưởng và giải đấu đang tham dự.</p>
+    <p class="muted">Các đội đang hoạt động, đội trưởng và giải đấu tham dự.</p>
   </div>
 </div>
 
-<section class="panel">
-  <div class="filter-toolbar">
-    <div class="search-box">
-      {{ icon('search', 15) }}
-      <label class="sr-only" for="team-search">Tìm tên đội tuyển</label>
-      <input id="team-search" type="search" placeholder="Tìm tên đội hoặc viết tắt…">
-    </div>
-    <span id="team-count" class="muted" aria-live="polite">{{ teams|length }} đội tuyển</span>
+<section class="card">
+  <div class="toolbar">
+    <input id="team-search" type="search" placeholder="Tìm tên đội hoặc tên viết tắt...">
+    <span id="team-count" class="muted">{{ teams|length }} đội tuyển</span>
   </div>
 
   {% if teams %}
-  <div class="table-scroll">
+  <div class="table-wrap">
     <table>
       <thead>
         <tr>
@@ -39,7 +33,7 @@
         <tr data-team-name="{{ (t.name + ' ' + t.tag)|lower }}">
           <td>
             <div class="team-cell">
-              {{ avatar(t.name, t.tag, 'md') }}
+              <span class="team-avatar {{ t.name|team_color }}">{{ t.tag[:3] }}</span>
               <strong>{{ t.name }}</strong>
             </div>
           </td>
@@ -50,7 +44,7 @@
             {% set evs = active_events.get(t.id, []) %}
             {% if evs %}
               {% for ev in evs %}
-                <a class="text-link" href="{{ url_for('event.detail', eid=ev.event_id) }}">{{ ev.event_name }}</a>{% if not loop.last %}, {% endif %}
+                <a href="{{ url_for('event.detail', eid=ev.event_id) }}">{{ ev.event_name }}</a>{% if not loop.last %}, {% endif %}
               {% endfor %}
             {% else %}
               <span class="muted">Chưa tham gia giải nào</span>
@@ -61,12 +55,9 @@
       </tbody>
     </table>
   </div>
-  <div id="team-search-empty" class="empty" hidden>
-    <h3>Không tìm thấy đội tuyển</h3>
-    <p>Không có đội nào khớp từ khóa bạn nhập.</p>
-  </div>
+  <div id="team-search-empty" class="empty" hidden>Không tìm thấy đội tuyển phù hợp.</div>
   {% else %}
-    {{ empty_state('Chưa có đội tuyển nào', 'Sinh viên đăng nhập và vào mục Đội của tôi để thành lập đội đầu tiên.', 'users') }}
+  <div class="empty">Chưa có đội tuyển nào.</div>
   {% endif %}
 </section>
 {% endblock %}

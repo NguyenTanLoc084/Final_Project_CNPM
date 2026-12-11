@@ -1,22 +1,16 @@
 {% extends 'layout.html' %}
-{% from 'components/macros.html' import icon %}
 
-{% block title %}Lỗi {{ code }} · ARENA{% endblock %}
-{% block crumb %}Lỗi {{ code }}{% endblock %}
+{% block title %}Lỗi {{ code }} - ARENA{% endblock %}
 
 {% block content %}
-<section class="panel auth-center">
-  <div>
-    <p class="muted">Mã phản hồi {{ code }}</p>
-    <h1>{{ 'Không tìm thấy trang' if code == 404 else 'Không thể hoàn tất thao tác' }}</h1>
-  </div>
+<section class="card auth-box">
+  <p class="muted">Mã lỗi {{ code }}</p>
+  <h1>{{ 'Không tìm thấy trang' if code == 404 else 'Có lỗi xảy ra' }}</h1>
   <p>{{ message }}</p>
   <div class="actions">
-    <button type="button" class="btn secondary" data-back>{{ icon('arrow-left', 15) }} Quay lại</button>
+    <button type="button" class="btn secondary" data-back>Quay lại</button>
     <a class="btn" href="{{ url_for('web.home') }}">Về trang chủ</a>
-    {% if code == 401 %}
-    <a class="btn secondary" href="{{ url_for('auth.login') }}">Đăng nhập</a>
-    {% endif %}
+    {% if code == 401 %}<a class="btn secondary" href="{{ url_for('auth.login') }}">Đăng nhập</a>{% endif %}
   </div>
 </section>
 {% endblock %}

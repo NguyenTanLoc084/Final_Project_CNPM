@@ -65,8 +65,8 @@ ARENA/
 │   ├── cli.py                # Lệnh init-admin, backup, init-demo
 │   ├── common.py             # BusinessError, phân quyền, múi giờ UTC+7
 │   ├── auth.py  teams.py  events.py  matches.py  reports.py  admin.py
-│   ├── templates/            # layout.html, components/, public/, account/, team/, manage/, admin/
-│   └── static/               # css/, js/, img/, fonts/ (Be Vietnam Pro tự lưu)
+│   ├── templates/            # layout.html, public/, account/, team/, manage/, admin/
+│   └── static/               # style.css, app.js
 ├── tests/                    # Kiểm thử tự động pytest và smoke E2E tùy chọn
 └── docs/
     ├── BAO_CAO_DOI_CHIEU.md  # Đối chiếu 34 màn hình (UI01–UI34) & khác biệt báo cáo/mã
