@@ -207,14 +207,15 @@
               {% else %}
                 <span class="aov-portrait-fallback">{{ p.hero_name[:2] }}</span>
               {% endif %}
+            </div>
+
+            <div class="aov-rating-col">
+              <div class="aov-rating {{ 'gold' if p.is_mvp and is_win_side }}">
+                {{ '%.1f'|format(p.rating) }}
+              </div>
               {% if p.is_mvp %}
                 <span class="aov-mvp {{ 'gold' if is_win_side else 'silver' }}">MVP</span>
               {% endif %}
-              <span class="aov-hero-name">{{ p.hero_name }}</span>
-            </div>
-
-            <div class="aov-rating {{ 'gold' if p.is_mvp and is_win_side }}">
-              {{ '%.1f'|format(p.rating) }}
             </div>
 
             <div class="aov-info">
@@ -223,7 +224,7 @@
                 <span class="aov-kda tabular">{{ p.kills }} / {{ p.deaths }} / {{ p.assists }}</span>
               </div>
               <div class="aov-info-bottom">
-                <span class="aov-role">{{ p.hero_name|hero_role or 'Tướng' }}</span>
+                <span class="aov-hero-meta"><b>{{ p.hero_name }}</b>{% if p.hero_name|hero_role %} · {{ p.hero_name|hero_role }}{% endif %}</span>
                 <span class="aov-gold tabular">{{ '{:,}'.format(p.gold).replace(',', '.') if p.gold is not none else '—' }} vàng</span>
               </div>
             </div>
