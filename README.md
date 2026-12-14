@@ -54,6 +54,17 @@ Phần mềm web quản lý giải đấu Liên Quân Mobile cấp trường, vi
 2. **Báo cáo KDA, xuất CSV & in PDF:** Từ trang chi tiết giải, bấm **Báo cáo & KDA** (`/events/4/report`) để xem bảng xếp hạng, chỉ số KDA tổng (bấm tiêu đề cột để sắp xếp), bấm **Xuất CSV** hoặc **In / Lưu PDF**.
 3. **BTC chốt giải:** Khi tất cả trận của một giải đang thi đấu đã kết thúc, đăng nhập `btc` → mở tab **Xếp hạng & Thưởng** → nhập căn cứ đồng hạng (nếu có) và bấm **Chốt kết quả giải đấu** để khóa thứ hạng và tiền thưởng.
 
+## 2 mô hình Học máy tích hợp (`app/ml/`)
+
+- **Dự đoán tỷ lệ thắng trận (`win_model.joblib` — Logistic Regression):** hiển thị xác suất thắng của 2 đội cùng các yếu tố chính ngay trên trang chi tiết trận (`/matches/<id>`).
+- **Phát hiện bất thường KDA/Vàng (`anomaly_model.joblib` — Local Outlier Factor):** bấm nút **Kiểm tra bất thường (AI)** trên biểu mẫu nhập kết quả ván để phát hiện số liệu gõ nhầm (ví dụ vàng/phút hoặc Kills quá cao so với thời lượng ván).
+
+Huấn luyện lại mô hình và xem chỉ số đánh giá (Accuracy, ROC-AUC, Precision, Recall):
+
+```powershell
+.venv\Scripts\python.exe -m app.ml.train
+```
+
 ## Cấu trúc thư mục
 
 ```text
@@ -72,6 +83,7 @@ ARENA/
 │   ├── schema_mssql.sql      # Lược đồ 20 bảng SQL Server
 │   ├── schema.sql            # Lược đồ SQLite (dùng khi chạy pytest)
 │   ├── seed.py               # Dữ liệu mẫu
+│   ├── ml/                   # train.py, predictor.py, models/*.joblib
 │   ├── static/               # style.css, app.js
 │   └── templates/            # layout.html, error.html và các trang theo nhóm
 └── tests/                    # Kiểm thử tự động (pytest)

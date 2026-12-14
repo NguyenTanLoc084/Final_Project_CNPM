@@ -36,6 +36,21 @@
   <div><strong>{{ match.b_name or 'Chờ đội thắng' }}</strong></div>
 </section>
 
+{% if prediction %}
+<section class="card">
+  <div class="card-head">
+    <h3>Dự đoán tỷ lệ thắng (Học máy)</h3>
+    <span class="muted">Độ chính xác kiểm thử: {{ (prediction.metrics.accuracy * 100)|round(1) }}%</span>
+  </div>
+  <div class="predict-row">
+    <strong>{{ match.a_name }} ({{ prediction.prob_a }}%)</strong>
+    <strong>({{ prediction.prob_b }}%) {{ match.b_name }}</strong>
+  </div>
+  <progress class="win-bar" value="{{ prediction.prob_a }}" max="100"></progress>
+  <p class="muted">{{ prediction.reasons|join(' · ') }}</p>
+</section>
+{% endif %}
+
 {% if editable and (match.state == 'live' or editing) and match.event_status == 'live' %}
 <section class="card">
   <div class="card-head">
@@ -111,6 +126,7 @@
     {% endfor %}
 
     <div id="kd-totals" class="notice"></div>
+    <div id="anomaly-result" class="notice" hidden></div>
 
     {% if g.user.role == 'organizer' %}
     <label>Lý do ngoại lệ K/D (chỉ BTC khi tổng K/D lệch)
@@ -120,6 +136,7 @@
 
     <div class="actions">
       <button type="submit" class="btn">{{ 'Lưu thay đổi' if editing else 'Lưu kết quả ván' }}</button>
+      <button type="button" class="btn secondary" id="btn-check-anomaly" data-anomaly-url="{{ url_for('match.check_anomaly', mid=match.id) }}">Kiểm tra bất thường (AI)</button>
       {% if editing %}<a class="btn secondary" href="{{ url_for('match.detail', mid=match.id) }}">Hủy sửa</a>{% endif %}
     </div>
   </form>

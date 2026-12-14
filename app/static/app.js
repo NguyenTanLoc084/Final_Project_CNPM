@@ -214,6 +214,49 @@ if (kdaForm) {
   kdaForm.addEventListener('submit', (e) => { if (!kiemTraKda()) e.preventDefault(); });
   kdaForm.addEventListener('keydown', (e) => { if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); kdaForm.requestSubmit(); } });
   kiemTraKda();
+
+  // Gọi mô hình IsolationForest kiểm tra chỉ số KDA/Vàng bất thường
+  const anomBtn = document.querySelector('#btn-check-anomaly');
+  const anomBox = document.querySelector('#anomaly-result');
+  anomBtn?.addEventListener('click', async () => {
+    const rows = [];
+    kdaForm.querySelectorAll('[name="selected"]:checked').forEach((box) => {
+      const pid = box.value;
+      const ign = box.closest('tr')?.querySelector('strong')?.textContent?.trim() || ('#' + pid);
+      const gVal = kdaForm.elements['g_' + pid]?.value;
+      rows.push({
+        student_id: Number(pid),
+        ign,
+        kills: Number(kdaForm.elements['k_' + pid]?.value || 0),
+        deaths: Number(kdaForm.elements['d_' + pid]?.value || 0),
+        assists: Number(kdaForm.elements['a_' + pid]?.value || 0),
+        gold: gVal === '' ? null : Number(gVal),
+      });
+    });
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    anomBox.hidden = false;
+    anomBox.className = 'notice';
+    anomBox.textContent = 'Đang phân tích chỉ số bằng mô hình AI...';
+    try {
+      const res = await fetch(anomBtn.dataset.anomalyUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+        body: JSON.stringify({ duration: Number(kdaForm.elements.duration?.value || 1200), rows }),
+      });
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      if (!data.anomalies.length) {
+        anomBox.className = 'notice success';
+        anomBox.textContent = `Đã kiểm tra ${data.checked} tuyển thủ: không phát hiện chỉ số bất thường.`;
+      } else {
+        anomBox.className = 'notice warn';
+        anomBox.textContent = 'Phát hiện bất thường: ' + data.anomalies.map((x) => `${x.ign} (${x.reason})`).join('; ');
+      }
+    } catch {
+      anomBox.className = 'notice error';
+      anomBox.textContent = 'Không thể chạy kiểm tra bất thường lúc này.';
+    }
+  });
 }
 
 // Sắp xếp bảng báo cáo

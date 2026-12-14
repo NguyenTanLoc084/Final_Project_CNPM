@@ -9,9 +9,11 @@ from flask import (
     url_for,
     flash,
     abort,
+    jsonify,
 )
-from .db import query, transaction, audit
+from .db import get_db, query, transaction, audit
 from .common import require, permission, integer
+from .ml.predictor import predict_match_win, check_stats_anomaly
 
 bp = Blueprint("match", __name__)
 
@@ -91,6 +93,7 @@ def detail(mid):
             values = {
                 r["student_id"]: r for r in stats if r["game_id"] == editing["id"]
             }
+    prediction = predict_match_win(get_db(), m) if m["state"] != "bye" else None
     return render_template(
         "public/match.html",
         match=m,
@@ -101,10 +104,26 @@ def detail(mid):
         heroes=query("SELECT * FROM heroes WHERE active=1 OR id IN (SELECT hero_id FROM stats WHERE game_id=?)", (editing["id"] if editing else -1,)),
         editing=editing,
         values=values,
+        prediction=prediction,
         referees=query(
             "SELECT id,username FROM users WHERE role IN('organizer','referee') AND active=1"
         ),
     )
+
+
+@bp.post("/api/matches/<int:mid>/check-anomaly")
+def check_anomaly(mid):
+    permission("result")
+    m = query("SELECT * FROM matches WHERE id=?", (mid,), one=True)
+    if not m:
+        abort(404)
+    allowed(g.user, m)
+    payload = request.get_json(silent=True) or {}
+    duration = payload.get("duration", 1200)
+    rows = payload.get("rows", [])
+    if not isinstance(rows, list):
+        abort(400)
+    return jsonify(check_stats_anomaly(duration, rows[:20]))
 
 
 @bp.post("/matches/<int:mid>/start")
