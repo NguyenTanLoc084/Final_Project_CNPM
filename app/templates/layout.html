@@ -16,6 +16,7 @@
         <nav class="nav-links">
           <a href="{{ url_for('web.home') }}">Giải đấu</a>
           <a href="{{ url_for('team.directory') }}">Đội tuyển</a>
+          <a href="{{ url_for('report.heroes') }}">Tướng</a>
           {% if g.user and g.user.role == 'student' %}
             <a href="{{ url_for('team.mine') }}">Đội của tôi</a>
             <a href="{{ url_for('auth.profile') }}">Hồ sơ</a>

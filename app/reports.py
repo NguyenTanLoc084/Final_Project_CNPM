@@ -104,6 +104,119 @@ def kda(eid):
     )
 
 
+def hero_stats(eid=None):
+    """Tổng hợp lượt chọn, lượt cấm, tỉ lệ chọn/cấm/thắng và KDA của toàn bộ danh sách tướng."""
+    heroes = query("SELECT id, name, active FROM heroes ORDER BY name")
+    if eid is not None:
+        total_games = query(
+            "SELECT COUNT(*) n FROM games g JOIN matches m ON m.id=g.match_id WHERE m.event_id=?",
+            (eid,),
+            one=True,
+        )["n"]
+        pick_rows = query(
+            """SELECT c.hero_id, g.id game_id, c.team_id, g.winner_id, c.kills, c.deaths, c.assists
+            FROM stats c JOIN games g ON g.id=c.game_id JOIN matches m ON m.id=g.match_id
+            WHERE m.event_id=?""",
+            (eid,),
+        )
+        ban_rows = query(
+            """SELECT b.hero_id, b.game_id
+            FROM bans b JOIN games g ON g.id=b.game_id JOIN matches m ON m.id=g.match_id
+            WHERE m.event_id=?""",
+            (eid,),
+        )
+    else:
+        total_games = query("SELECT COUNT(*) n FROM games", one=True)["n"]
+        pick_rows = query(
+            """SELECT c.hero_id, g.id game_id, c.team_id, g.winner_id, c.kills, c.deaths, c.assists
+            FROM stats c JOIN games g ON g.id=c.game_id"""
+        )
+        ban_rows = query("SELECT hero_id, game_id FROM bans")
+
+    picks_by_hero = {}
+    for r in pick_rows:
+        st = picks_by_hero.setdefault(
+            r["hero_id"],
+            dict(games=set(), picks=0, wins=0, kills=0, deaths=0, assists=0),
+        )
+        st["games"].add(r["game_id"])
+        st["picks"] += 1
+        if r["team_id"] == r["winner_id"]:
+            st["wins"] += 1
+        st["kills"] += r["kills"]
+        st["deaths"] += r["deaths"]
+        st["assists"] += r["assists"]
+
+    bans_by_hero = {}
+    for r in ban_rows:
+        bans_by_hero.setdefault(r["hero_id"], set()).add(r["game_id"])
+
+    denom = max(1, int(total_games or 0))
+    rows = []
+    for h in heroes:
+        hid = h["id"]
+        st = picks_by_hero.get(hid)
+        ban_games = bans_by_hero.get(hid, set())
+        pick_games = st["games"] if st else set()
+        picks = st["picks"] if st else 0
+        wins = st["wins"] if st else 0
+        bans = len(ban_games)
+        present_games = len(pick_games | ban_games)
+
+        pick_rate = round(100.0 * len(pick_games) / denom, 1) if total_games else 0.0
+        ban_rate = round(100.0 * bans / denom, 1) if total_games else 0.0
+        presence = round(100.0 * present_games / denom, 1) if total_games else 0.0
+        win_rate = round(100.0 * wins / picks, 1) if picks > 0 else None
+        avg_kda = (
+            round((st["kills"] + st["assists"]) / max(1, st["deaths"]), 2)
+            if picks > 0
+            else None
+        )
+        rows.append(
+            dict(
+                id=hid,
+                name=h["name"],
+                active=h["active"],
+                picks=picks,
+                pick_rate=pick_rate,
+                bans=bans,
+                ban_rate=ban_rate,
+                presence=presence,
+                wins=wins,
+                win_rate=win_rate,
+                kda=avg_kda,
+            )
+        )
+
+    rows.sort(key=lambda r: (-r["presence"], -r["picks"], -r["bans"], r["name"]))
+    return rows, int(total_games or 0)
+
+
+@bp.get("/heroes")
+def heroes():
+    raw_eid = request.args.get("event_id", "").strip()
+    selected_event = None
+    eid = None
+    if raw_eid:
+        eid = integer(raw_eid, "Giải đấu", 1)
+        selected_event = query("SELECT * FROM events WHERE id=?", (eid,), one=True)
+        if not selected_event:
+            abort(404)
+    rows, total_games = hero_stats(eid)
+    events = query("SELECT id, name, status FROM events ORDER BY id DESC")
+    appeared = sum(1 for r in rows if r["picks"] > 0 or r["bans"] > 0)
+    total_bans = sum(r["bans"] for r in rows)
+    return render_template(
+        "public/heroes.html",
+        heroes=rows,
+        total_games=total_games,
+        appeared=appeared,
+        total_bans=total_bans,
+        events=events,
+        selected_event=selected_event,
+    )
+
+
 @bp.get("/events/<int:eid>/report")
 def view(eid):
     e = query("SELECT * FROM events WHERE id=?", (eid,), one=True)

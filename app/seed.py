@@ -15,12 +15,34 @@ PERMISSIONS = {
 }
 
 HEROES = [
+    # 30 tướng quen thuộc đầu tiên (giữ nguyên thứ tự ID 1..30)
     "Valhein", "Krixi", "Butterfly", "Thane", "Maloch",
     "Violet", "Nakroth", "Alice", "Lauriel", "Yorn",
     "Murad", "Tulen", "Florentino", "Elsu", "Hayate",
     "Aoi", "Keera", "Kaine", "Paine", "Zuka",
     "Aya", "Helen", "Gildur", "Grakk", "Lumburr",
     "Liliana", "Raz", "Richter", "Omen", "Stuart",
+    # 100 tướng Liên Quân Mobile bổ sung (tổng đúng 130 tướng)
+    "Airi", "Aleister", "Allain", "Amily", "Annette",
+    "Arduin", "Arthur", "Arum", "Astrid", "Ata",
+    "Azzen'Ka", "Baldum", "Bijan", "Billow", "Biron",
+    "Bolt Baron", "Bonnie", "Bright", "Capheny", "Celica",
+    "Charlotte", "Chaugnar", "Chicha", "Cresht", "D'Arcy",
+    "Dextra", "Dirak", "Dolia", "Dyadia", "Eland'orr",
+    "Enzo", "Erin", "Errol", "Fennik", "Goverra",
+    "Heino", "Iggy", "Ignis", "Ilumia", "Ishar",
+    "Jinna", "Joker", "Kahlii", "Kil'Groth", "Kriknak",
+    "Krizzix", "Laville", "Lindis", "Lorion", "Lu Bu",
+    "Marja", "Max", "Mganga", "Mina", "Ming",
+    "Moren", "Natalya", "Omega", "Ormarr", "Preyta",
+    "Qi", "Quillen", "Rouie", "Rourke", "Roxie",
+    "Ryoma", "Sephera", "Sinestrea", "Skud", "Slimz",
+    "Superman", "Taara", "Tachi", "TeeMee", "Tel'Annas",
+    "The Flash", "Thorne", "Toro", "Veera", "Veres",
+    "Volkath", "Wiro", "Wisp", "Wonder Woman", "Wukong",
+    "Xeniel", "Yan", "Yena", "Yue", "Zanis",
+    "Zata", "Zephys", "Zill", "Zip", "Feyd",
+    "Augran", "Sima Yi", "Yao", "Milady", "Meng Ya",
 ]
 
 STUDENTS_DEMO = [
@@ -249,7 +271,20 @@ def seed_demo():
                         gold=9400 if tid == m["team_a"] else 7600,
                     )
                 )
-        save_game(db, organizer, m["id"], 1, 1, m["team_a"], 1140, rows)
+        save_game(
+            db,
+            organizer,
+            m["id"],
+            1,
+            1,
+            m["team_a"],
+            1140,
+            rows,
+            bans=[
+                (m["team_a"], 13), (m["team_a"], 16), (m["team_a"], 21),
+                (m["team_b"], 14), (m["team_b"], 26), (m["team_b"], 30),
+            ],
+        )
 
         # Chạy xong các trận của giải 4 để có dữ liệu xếp hạng và thưởng mẫu
         create_schedule(db, organizer, e4, 3, fmt(n - timedelta(days=20)), 3)
@@ -291,6 +326,10 @@ def seed_demo():
                     fresh["team_a"],
                     1080 + game_no * 90,
                     g_rows,
+                    bans=[
+                        (fresh["team_a"], 13), (fresh["team_a"], 16), (fresh["team_a"], 22),
+                        (fresh["team_b"], 14), (fresh["team_b"], 26), (fresh["team_b"], 21),
+                    ],
                 )
         finalize(db, organizer, e4, "Hai đội thua bán kết đồng hạng 3 theo điều lệ giải.")
 

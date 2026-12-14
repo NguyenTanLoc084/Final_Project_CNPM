@@ -136,6 +136,7 @@ function ganTimBang(inputId, attr, countId, emptyId, unit) {
 }
 ganTimBang('#team-search', 'data-team-name', '#team-count', '#team-search-empty', 'đội tuyển');
 ganTimBang('#user-search', 'data-user-search', '#user-count', '#user-search-empty', 'tài khoản');
+ganTimBang('#hero-search', 'data-hero-name', '#hero-count', '#hero-search-empty', 'tướng');
 
 // Chọn đội hình 5 chính + tối đa 2 dự bị
 const rosterForm = document.querySelector('#roster-form');

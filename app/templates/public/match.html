@@ -128,6 +128,25 @@
     <div id="kd-totals" class="notice"></div>
     <div id="anomaly-result" class="notice" hidden></div>
 
+    <details>
+      <summary>Tướng bị cấm trong ván (tùy chọn, tối đa 4 tướng/đội)</summary>
+      <div class="two-cols">
+        {% for field_name, tname, existing_bans in [('ban_a', match.a_name, edit_bans_a), ('ban_b', match.b_name, edit_bans_b)] %}
+        <div class="form-stack">
+          <strong>{{ tname }} cấm</strong>
+          {% for slot in range(4) %}
+          <select name="{{ field_name }}" aria-label="{{ tname }} cấm lượt {{ slot + 1 }}">
+            <option value="">-- Không chọn --</option>
+            {% for h in heroes %}
+            <option value="{{ h.id }}" {{ 'selected' if slot < existing_bans|length and existing_bans[slot] == h.id }}>{{ h.name }}</option>
+            {% endfor %}
+          </select>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+    </details>
+
     {% if g.user.role == 'organizer' %}
     <label>Lý do ngoại lệ K/D (chỉ BTC khi tổng K/D lệch)
       <textarea name="exception" maxlength="500" rows="2" placeholder="Nhập ≥ 5 ký tự nếu xác nhận ngoại lệ">{{ editing.exception_reason if editing else '' }}</textarea>
@@ -165,6 +184,10 @@
         </tbody>
       </table>
     </div>
+    {% set vbans = game_bans|selectattr('game_id', 'equalto', v.id)|list %}
+    {% if vbans %}
+    <p class="muted">Tướng bị cấm: {{ vbans|map(attribute='hero_name')|join(', ') }}</p>
+    {% endif %}
     {% if v.exception_reason %}<p class="muted">Ngoại lệ: {{ v.exception_reason }}</p>{% endif %}
     {% if editable and match.event_status == 'live' %}
     <div class="actions"><a class="btn secondary small" href="{{ url_for('match.detail', mid=match.id, game=v.number) }}">Sửa ván {{ v.number }}</a></div>

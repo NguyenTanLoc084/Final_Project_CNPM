@@ -178,6 +178,14 @@ CREATE TABLE dbo.stats (
     PRIMARY KEY (game_id, student_id)
 );
 
+IF OBJECT_ID(N'dbo.bans', N'U') IS NULL
+CREATE TABLE dbo.bans (
+    game_id INT NOT NULL REFERENCES dbo.games(id),
+    team_id INT NOT NULL REFERENCES dbo.teams(id),
+    hero_id INT NOT NULL REFERENCES dbo.heroes(id),
+    PRIMARY KEY (game_id, hero_id)
+);
+
 IF OBJECT_ID(N'dbo.prizes', N'U') IS NULL
 CREATE TABLE dbo.prizes (
     event_id INT NOT NULL REFERENCES dbo.events(id),

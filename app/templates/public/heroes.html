@@ -1,0 +1,88 @@
+{% extends 'layout.html' %}
+
+{% block title %}Thống kê tướng - ARENA{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Thống kê tướng Liên Quân Mobile</h1>
+    <p class="muted">
+      Tổng hợp tỉ lệ chọn, tỉ lệ cấm, độ hiện diện và tỉ lệ thắng của toàn bộ {{ heroes|length }} tướng
+      {% if selected_event %}trong giải <strong>{{ selected_event.name }}</strong>{% else %}trên toàn bộ hệ thống{% endif %}.
+    </p>
+  </div>
+  {% if selected_event %}
+  <a class="btn secondary" href="{{ url_for('event.detail', eid=selected_event.id) }}">Về giải đấu</a>
+  {% endif %}
+</div>
+
+<div class="stats-row">
+  <div class="stat-box"><span>Tổng số tướng</span><strong>{{ heroes|length }}</strong></div>
+  <div class="stat-box"><span>Tổng số ván</span><strong>{{ total_games }}</strong></div>
+  <div class="stat-box"><span>Tướng đã xuất hiện</span><strong>{{ appeared }}</strong></div>
+  <div class="stat-box"><span>Tổng lượt cấm</span><strong>{{ total_bans }}</strong></div>
+</div>
+
+<section class="card">
+  <div class="toolbar">
+    <input id="hero-search" type="search" placeholder="Tìm tên tướng (ví dụ: Florentino, Valhein)...">
+    <form class="inline-form compact" method="get" action="{{ url_for('report.heroes') }}">
+      <select name="event_id" aria-label="Lọc theo giải đấu">
+        <option value="">Tất cả giải đấu</option>
+        {% for ev in events %}
+        <option value="{{ ev.id }}" {{ 'selected' if selected_event and selected_event.id == ev.id }}>{{ ev.name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn secondary small">Lọc</button>
+    </form>
+    <span id="hero-count" class="muted">{{ heroes|length }} tướng</span>
+  </div>
+
+  <div class="table-wrap">
+    <table data-sortable>
+      <thead>
+        <tr>
+          <th class="sortable">Tướng</th>
+          <th class="num sortable" data-sort-type="num">Lượt chọn</th>
+          <th class="num sortable" data-sort-type="num">Tỉ lệ chọn</th>
+          <th class="num sortable" data-sort-type="num">Lượt cấm</th>
+          <th class="num sortable" data-sort-type="num">Tỉ lệ cấm</th>
+          <th class="num sortable" data-sort-type="num">Hiện diện (P+B)</th>
+          <th class="num sortable" data-sort-type="num">Thắng</th>
+          <th class="num sortable" data-sort-type="num">Tỉ lệ thắng</th>
+          <th class="num sortable" data-sort-type="num">KDA TB</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in heroes %}
+        <tr data-hero-name="{{ h.name|lower }}">
+          <td data-sort-val="{{ h.name }}">
+            <strong>{{ h.name }}</strong>
+            {% if not h.active %}<span class="muted">(ngừng chọn)</span>{% endif %}
+          </td>
+          <td class="num" data-sort-val="{{ h.picks }}">{{ h.picks }}</td>
+          <td class="num" data-sort-val="{{ h.pick_rate }}">{{ '%.1f'|format(h.pick_rate) }}%</td>
+          <td class="num" data-sort-val="{{ h.bans }}">{{ h.bans }}</td>
+          <td class="num" data-sort-val="{{ h.ban_rate }}">{{ '%.1f'|format(h.ban_rate) }}%</td>
+          <td class="num" data-sort-val="{{ h.presence }}"><strong>{{ '%.1f'|format(h.presence) }}%</strong></td>
+          <td class="num" data-sort-val="{{ h.wins }}">{{ h.wins }}</td>
+          <td class="num" data-sort-val="{{ h.win_rate if h.win_rate is not none else -1 }}">
+            {% if h.win_rate is not none %}
+              <strong class="kda-val">{{ '%.1f'|format(h.win_rate) }}%</strong>
+            {% else %}
+              <span class="muted">—</span>
+            {% endif %}
+          </td>
+          <td class="num" data-sort-val="{{ h.kda if h.kda is not none else -1 }}">
+            {{ '%.2f'|format(h.kda) if h.kda is not none else '—' }}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="muted">Chưa có tướng nào trong danh mục.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div id="hero-search-empty" class="empty" hidden>Không tìm thấy tướng khớp từ khóa.</div>
+</section>
+{% endblock %}

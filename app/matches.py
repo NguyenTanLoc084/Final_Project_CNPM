@@ -84,8 +84,14 @@ def detail(mid):
         "SELECT c.*,s.ign,h.name hero_name FROM stats c JOIN games v ON v.id=c.game_id JOIN students s ON s.id=c.student_id JOIN heroes h ON h.id=c.hero_id WHERE v.match_id=?",
         (mid,),
     )
+    game_bans = query(
+        "SELECT b.game_id,b.team_id,b.hero_id,h.name hero_name FROM bans b JOIN games v ON v.id=b.game_id JOIN heroes h ON h.id=b.hero_id WHERE v.match_id=?",
+        (mid,),
+    )
     editing = None
     values = {}
+    edit_bans_a = []
+    edit_bans_b = []
     if editable and request.args.get("game"):
         number = integer(request.args["game"], "Số ván", 1, 5)
         editing = next((x for x in games if x["number"] == number), None)
@@ -93,15 +99,20 @@ def detail(mid):
             values = {
                 r["student_id"]: r for r in stats if r["game_id"] == editing["id"]
             }
+            edit_bans_a = [b["hero_id"] for b in game_bans if b["game_id"] == editing["id"] and b["team_id"] == m["team_a"]]
+            edit_bans_b = [b["hero_id"] for b in game_bans if b["game_id"] == editing["id"] and b["team_id"] == m["team_b"]]
     prediction = predict_match_win(get_db(), m) if m["state"] != "bye" else None
     return render_template(
         "public/match.html",
         match=m,
         games=games,
         stats=stats,
+        game_bans=game_bans,
+        edit_bans_a=edit_bans_a,
+        edit_bans_b=edit_bans_b,
         editable=editable,
         players=roster(mid) if editable else [],
-        heroes=query("SELECT * FROM heroes WHERE active=1 OR id IN (SELECT hero_id FROM stats WHERE game_id=?)", (editing["id"] if editing else -1,)),
+        heroes=query("SELECT * FROM heroes WHERE active=1 OR id IN (SELECT hero_id FROM stats WHERE game_id=?) ORDER BY name", (editing["id"] if editing else -1,)),
         editing=editing,
         values=values,
         prediction=prediction,
@@ -158,7 +169,7 @@ def start(mid):
     return redirect(url_for("match.detail", mid=mid))
 
 
-def save_game(db, user, mid, version, number, winner, duration, rows, exception=""):
+def save_game(db, user, mid, version, number, winner, duration, rows, exception="", bans=None):
     m = db.execute("SELECT * FROM matches WHERE id=?", (mid,)).fetchone()
     require(m, "Không tìm thấy trận.")
     allowed(user, m)
@@ -266,6 +277,7 @@ def save_game(db, user, mid, version, number, winner, duration, rows, exception=
     if old:
         gid = old["id"]
         db.execute("DELETE FROM stats WHERE game_id=?", (gid,))
+        db.execute("DELETE FROM bans WHERE game_id=?", (gid,))
         db.execute(
             "UPDATE games SET winner_id=?,duration=?,exception_reason=?,author_id=? WHERE id=?",
             (winner, duration, exception.strip() if mismatch else "", user["id"], gid),
@@ -296,6 +308,21 @@ def save_game(db, user, mid, version, number, winner, duration, rows, exception=
                 row.get("gold"),
             ),
         )
+    if bans:
+        seen_bans = set()
+        for tid, hid in bans:
+            require(tid in (a, b), "Đội cấm tướng không hợp lệ.")
+            if hid in seen_bans:
+                continue
+            require(
+                db.execute("SELECT 1 FROM heroes WHERE id=?", (hid,)).fetchone(),
+                "Tướng bị cấm không hợp lệ.",
+            )
+            seen_bans.add(hid)
+            db.execute(
+                "INSERT INTO bans(game_id,team_id,hero_id) VALUES(?,?,?)",
+                (gid, tid, hid),
+            )
     db.execute(
         "UPDATE matches SET winner_id=?,state=?,version=version+1 WHERE id=?",
         (won, "finished" if won else "live", mid),
@@ -337,7 +364,14 @@ def save(mid):
                 else None,
             )
         )
+    ban_list = []
     with transaction() as db:
+        m_info = db.execute("SELECT team_a,team_b FROM matches WHERE id=?", (mid,)).fetchone()
+        if m_info:
+            for field, tid in [("ban_a", m_info["team_a"]), ("ban_b", m_info["team_b"])]:
+                for raw in f.getlist(field)[:4]:
+                    if raw:
+                        ban_list.append((tid, integer(raw, "Tướng bị cấm", 1)))
         save_game(
             db,
             g.user,
@@ -348,6 +382,7 @@ def save(mid):
             integer(f.get("duration"), "Thời lượng", 1, 86400),
             rows,
             f.get("exception", "")[:500],
+            bans=ban_list,
         )
     flash("Đã lưu ván, tính lại tỷ số và cập nhật nhánh đấu.", "success")
     return redirect(url_for("match.detail", mid=mid))
