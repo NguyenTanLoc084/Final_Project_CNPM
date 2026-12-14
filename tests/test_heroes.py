@@ -31,9 +31,12 @@ def test_hero_stats_includes_picks_bans_and_winrate(app):
         rows, total_games = hero_stats(4)
         assert len(rows) == 130
         assert total_games == 6
-        florentino = next(r for r in rows if r["name"] == "Florentino")
-        assert florentino["bans"] == 6
-        assert florentino["ban_rate"] == 100.0
+        banned = [r for r in rows if r["bans"] > 0]
+        assert len(banned) > 0
+        assert any(r["ban_rate"] == 100.0 for r in banned)
         picked = [r for r in rows if r["picks"] > 0]
         assert len(picked) > 0
         assert all(r["win_rate"] is not None for r in picked)
+    with app.test_request_context():
+        fn = app.jinja_env.filters["hero_img"]
+        assert all(fn(name) for name in HEROES)

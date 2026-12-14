@@ -163,31 +163,103 @@
 {% endif %}
 
 <section class="card">
-  <h2>Kết quả từng ván</h2>
+  <h2>Tổng kết từng ván đấu</h2>
   {% for v in games %}
-  <details {{ 'open' if loop.last }}>
-    <summary>Ván {{ v.number }} · <strong>{{ v.winner_name }} thắng</strong> · {{ v.duration // 60 }}p {{ v.duration % 60 }}s</summary>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>Tuyển thủ</th><th>Tướng</th><th class="num">K / D / A</th><th class="num">Vàng</th></tr>
-        </thead>
-        <tbody>
-          {% for s in stats if s.game_id == v.id %}
-          <tr>
-            <td><strong>{{ s.ign }}</strong></td>
-            <td>{{ s.hero_name }}</td>
-            <td class="num">{{ s.kills }} / {{ s.deaths }} / {{ s.assists }}</td>
-            <td class="num">{{ s.gold if s.gold is not none else '—' }}</td>
-          </tr>
+  {% set board = game_boards.get(v.id) %}
+  <details class="aov-details" {{ 'open' if loop.last }}>
+    <summary>
+      Ván {{ v.number }} · <strong>{{ v.winner_name }} thắng</strong> · {{ '%02d:%02d'|format(v.duration // 60, v.duration % 60) }}
+    </summary>
+
+    {% if board %}
+    <div class="aov-board">
+      <div class="aov-top">
+        <div class="aov-side-head blue">
+          <span class="aov-team-label">{{ match.a_name }}</span>
+          <strong class="aov-kills blue">{{ board.kills_a }}</strong>
+        </div>
+        <div class="aov-center-head">
+          <strong class="aov-victory">VICTORY</strong>
+          <span class="aov-winner-sub">{{ v.winner_name }} · {{ '%02d:%02d'|format(v.duration // 60, v.duration % 60) }}</span>
+        </div>
+        <div class="aov-side-head red">
+          <strong class="aov-kills red">{{ board.kills_b }}</strong>
+          <span class="aov-team-label">{{ match.b_name }}</span>
+        </div>
+      </div>
+
+      <div class="aov-cols">
+        {% for side_cls, side_name, side_rows, is_win_side in [
+          ('blue', match.a_name, board.side_a, v.winner_id == match.team_a),
+          ('red', match.b_name, board.side_b, v.winner_id == match.team_b)
+        ] %}
+        <div class="aov-col {{ side_cls }}">
+          <div class="aov-col-bar {{ side_cls }}">
+            <span>{{ side_name }} ({{ 'Thắng' if is_win_side else 'Thua' }})</span>
+            <span>K / D / A · Vàng</span>
+          </div>
+          {% for p in side_rows %}
+          {% set img = p.hero_name|hero_img %}
+          <div class="aov-row {{ 'is-mvp' if p.is_mvp }}">
+            <div class="aov-portrait">
+              {% if img %}
+                <img src="{{ img }}" alt="{{ p.hero_name }}" loading="lazy">
+              {% else %}
+                <span class="aov-portrait-fallback">{{ p.hero_name[:2] }}</span>
+              {% endif %}
+              {% if p.is_mvp %}
+                <span class="aov-mvp {{ 'gold' if is_win_side else 'silver' }}">MVP</span>
+              {% endif %}
+              <span class="aov-hero-name">{{ p.hero_name }}</span>
+            </div>
+
+            <div class="aov-rating {{ 'gold' if p.is_mvp and is_win_side }}">
+              {{ '%.1f'|format(p.rating) }}
+            </div>
+
+            <div class="aov-info">
+              <div class="aov-info-top">
+                <strong class="aov-ign">{{ p.ign }}</strong>
+                <span class="aov-kda tabular">{{ p.kills }} / {{ p.deaths }} / {{ p.assists }}</span>
+              </div>
+              <div class="aov-info-bottom">
+                <span class="aov-role">{{ p.hero_name|hero_role or 'Tướng' }}</span>
+                <span class="aov-gold tabular">{{ '{:,}'.format(p.gold).replace(',', '.') if p.gold is not none else '—' }} vàng</span>
+              </div>
+            </div>
+          </div>
           {% endfor %}
-        </tbody>
-      </table>
+        </div>
+        {% endfor %}
+      </div>
+
+      {% if board.bans_a or board.bans_b %}
+      <div class="aov-bans">
+        <div class="aov-ban-side">
+          <span>Cấm ({{ match.a_name }}):</span>
+          {% for bname in board.bans_a %}
+          {% set bimg = bname|hero_img %}
+          <span class="aov-ban-chip" title="{{ bname }}">
+            {% if bimg %}<img src="{{ bimg }}" alt="{{ bname }}" loading="lazy">{% endif %}
+            {{ bname }}
+          </span>
+          {% endfor %}
+        </div>
+        <div class="aov-ban-side">
+          <span>Cấm ({{ match.b_name }}):</span>
+          {% for bname in board.bans_b %}
+          {% set bimg = bname|hero_img %}
+          <span class="aov-ban-chip" title="{{ bname }}">
+            {% if bimg %}<img src="{{ bimg }}" alt="{{ bname }}" loading="lazy">{% endif %}
+            {{ bname }}
+          </span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
     </div>
-    {% set vbans = game_bans|selectattr('game_id', 'equalto', v.id)|list %}
-    {% if vbans %}
-    <p class="muted">Tướng bị cấm: {{ vbans|map(attribute='hero_name')|join(', ') }}</p>
     {% endif %}
+
     {% if v.exception_reason %}<p class="muted">Ngoại lệ: {{ v.exception_reason }}</p>{% endif %}
     {% if editable and match.event_status == 'live' %}
     <div class="actions"><a class="btn secondary small" href="{{ url_for('match.detail', mid=match.id, game=v.number) }}">Sửa ván {{ v.number }}</a></div>

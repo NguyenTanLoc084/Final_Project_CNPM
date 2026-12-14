@@ -88,6 +88,55 @@ def detail(mid):
         "SELECT b.game_id,b.team_id,b.hero_id,h.name hero_name FROM bans b JOIN games v ON v.id=b.game_id JOIN heroes h ON h.id=b.hero_id WHERE v.match_id=?",
         (mid,),
     )
+    # Xây dựng dữ liệu bảng tổng kết kiểu Liên Quân Mobile (5v5 + điểm đánh giá + MVP mỗi bên)
+    game_boards = {}
+    for v in games:
+        g_stats = [s for s in stats if s["game_id"] == v["id"]]
+        side_a, side_b = [], []
+        for s in g_stats:
+            won = s["team_id"] == v["winner_id"]
+            gold_k = (s["gold"] / 1000.0) if s["gold"] is not None else 8.0
+            score = round(
+                min(
+                    16.0,
+                    max(
+                        3.5,
+                        5.2
+                        + s["kills"] * 0.65
+                        + s["assists"] * 0.35
+                        - s["deaths"] * 0.45
+                        + gold_k * 0.14
+                        + (1.2 if won else 0.0),
+                    ),
+                ),
+                1,
+            )
+            entry = dict(
+                ign=s["ign"],
+                hero_name=s["hero_name"],
+                kills=s["kills"],
+                deaths=s["deaths"],
+                assists=s["assists"],
+                gold=s["gold"],
+                rating=score,
+                is_mvp=False,
+            )
+            if s["team_id"] == m["team_a"]:
+                side_a.append(entry)
+            else:
+                side_b.append(entry)
+        for side in (side_a, side_b):
+            if side:
+                best = max(side, key=lambda x: (x["rating"], x["kills"], x["assists"]))
+                best["is_mvp"] = True
+        game_boards[v["id"]] = dict(
+            side_a=side_a,
+            side_b=side_b,
+            kills_a=sum(x["kills"] for x in side_a),
+            kills_b=sum(x["kills"] for x in side_b),
+            bans_a=[b["hero_name"] for b in game_bans if b["game_id"] == v["id"] and b["team_id"] == m["team_a"]],
+            bans_b=[b["hero_name"] for b in game_bans if b["game_id"] == v["id"] and b["team_id"] == m["team_b"]],
+        )
     editing = None
     values = {}
     edit_bans_a = []
@@ -108,6 +157,7 @@ def detail(mid):
         games=games,
         stats=stats,
         game_bans=game_bans,
+        game_boards=game_boards,
         edit_bans_a=edit_bans_a,
         edit_bans_b=edit_bans_b,
         editable=editable,

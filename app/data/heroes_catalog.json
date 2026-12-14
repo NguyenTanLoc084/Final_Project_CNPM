@@ -1,0 +1,912 @@
+[
+  {
+    "slug": "airi",
+    "name": "Airi",
+    "lane": "Đường Tà Thần",
+    "role": "Sát thủ",
+    "image": "heroes/airi.jpg"
+  },
+  {
+    "slug": "aleister",
+    "name": "Aleister",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/aleister.jpg"
+  },
+  {
+    "slug": "alice",
+    "name": "Alice",
+    "lane": "Hỗ trợ",
+    "role": "Trợ thủ",
+    "image": "heroes/alice.png"
+  },
+  {
+    "slug": "allain",
+    "name": "Allain",
+    "lane": "Đường Tà Thần",
+    "role": "Đấu sĩ",
+    "image": "heroes/allain.jpg"
+  },
+  {
+    "slug": "amily",
+    "name": "Amily",
+    "lane": "Đường Tà Thần",
+    "role": "Đấu sĩ",
+    "image": "heroes/amily.jpg"
+  },
+  {
+    "slug": "annette",
+    "name": "Annette",
+    "lane": "Hỗ trợ",
+    "role": "Trợ thủ",
+    "image": "heroes/annette.jpg"
+  },
+  {
+    "slug": "aoi",
+    "name": "Aoi",
+    "lane": "Đi rừng",
+    "role": "Sát thủ",
+    "image": "heroes/aoi.jpg"
+  },
+  {
+    "slug": "arduin",
+    "name": "Arduin",
+    "lane": "Hỗ trợ",
+    "role": "Đấu sĩ",
+    "image": "heroes/arduin.jpg"
+  },
+  {
+    "slug": "arthur",
+    "name": "Arthur",
+    "lane": "Đường Tà Thần",
+    "role": "Đấu sĩ",
+    "image": "heroes/arthur.jpg"
+  },
+  {
+    "slug": "arum",
+    "name": "Arum",
+    "lane": "Hỗ trợ",
+    "role": "Đỡ đòn",
+    "image": "heroes/arum.jpg"
+  },
+  {
+    "slug": "astrid",
+    "name": "Astrid",
+    "lane": "Đi rừng",
+    "role": "Đấu sĩ",
+    "image": "heroes/astrid.jpg"
+  },
+  {
+    "slug": "ata",
+    "name": "Ata",
+    "lane": "Hỗ trợ",
+    "role": "Đấu sĩ",
+    "image": "heroes/ata.jpg"
+  },
+  {
+    "slug": "aya",
+    "name": "Aya",
+    "lane": "Hỗ trợ",
+    "role": "Trợ thủ",
+    "image": "heroes/aya.jpg"
+  },
+  {
+    "slug": "azzenka",
+    "name": "Azzen’Ka",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/azzenka.jpg"
+  },
+  {
+    "slug": "baldum",
+    "name": "Baldum",
+    "lane": "Hỗ trợ",
+    "role": "Đỡ đòn",
+    "image": "heroes/baldum.jpg"
+  },
+  {
+    "slug": "bijan",
+    "name": "Bijan",
+    "lane": "Đường Tà Thần",
+    "role": "Đấu sĩ",
+    "image": "heroes/bijan.jpg"
+  },
+  {
+    "slug": "billow",
+    "name": "Billow",
+    "lane": "Đi rừng",
+    "role": "Sát thủ",
+    "image": "heroes/billow.jpg"
+  },
+  {
+    "slug": "biron",
+    "name": "Biron",
+    "lane": "Đường Tà Thần",
+    "role": "Đấu sĩ",
+    "image": "heroes/biron.jpg"
+  },
+  {
+    "slug": "bolt-baron",
+    "name": "Bolt Baron",
+    "lane": "Đường Tà Thần",
+    "role": "Pháp sư",
+    "image": "heroes/bolt-baron.jpg"
+  },
+  {
+    "slug": "bonnie",
+    "name": "Bonnie",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/bonnie.jpg"
+  },
+  {
+    "slug": "bright",
+    "name": "Bright",
+    "lane": "Đi rừng",
+    "role": "Xạ thủ",
+    "image": "heroes/bright.jpg"
+  },
+  {
+    "slug": "butterfly",
+    "name": "Butterfly",
+    "lane": "Đi rừng",
+    "role": "Sát thủ",
+    "image": "heroes/butterfly.jpg"
+  },
+  {
+    "slug": "capheny",
+    "name": "Capheny",
+    "lane": "Đường Rồng",
+    "role": "Xạ thủ",
+    "image": "heroes/capheny.jpg"
+  },
+  {
+    "slug": "celica",
+    "name": "Celica",
+    "lane": "Đường Rồng",
+    "role": "Xạ thủ",
+    "image": "heroes/celica.jpg"
+  },
+  {
+    "slug": "charlotte",
+    "name": "Charlotte",
+    "lane": "Đường Tà Thần",
+    "role": "Đấu sĩ",
+    "image": "heroes/charlotte.jpg"
+  },
+  {
+    "slug": "chaugnar",
+    "name": "Chaugnar",
+    "lane": "Hỗ trợ",
+    "role": "Trợ thủ",
+    "image": "heroes/chaugnar.jpg"
+  },
+  {
+    "slug": "cresht",
+    "name": "Cresht",
+    "lane": "Hỗ trợ",
+    "role": "Đỡ đòn",
+    "image": "heroes/cresht.jpg"
+  },
+  {
+    "slug": "darcy",
+    "name": "D’Arcy",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/darcy.jpg"
+  },
+  {
+    "slug": "dextra",
+    "name": "Dextra",
+    "lane": "Đường Tà Thần",
+    "role": "Đấu sĩ",
+    "image": "heroes/dextra.jpg"
+  },
+  {
+    "slug": "dirak",
+    "name": "Dirak",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/dirak.jpg"
+  },
+  {
+    "slug": "dolia",
+    "name": "Dolia",
+    "lane": "Hỗ trợ",
+    "role": "Trợ thủ",
+    "image": "heroes/dolia.jpg"
+  },
+  {
+    "slug": "dyadia",
+    "name": "Dyadia",
+    "lane": "Hỗ trợ",
+    "role": "Trợ thủ",
+    "image": "heroes/dyadia.jpg"
+  },
+  {
+    "slug": "dieu-thuyen",
+    "name": "Điêu Thuyền",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/dieu-thuyen.jpg"
+  },
+  {
+    "slug": "11596",
+    "name": "Edras",
+    "lane": "Đường Tà Thần",
+    "role": "Đấu sĩ",
+    "image": "heroes/11596.jpg"
+  },
+  {
+    "slug": "elandorr",
+    "name": "Eland’orr",
+    "lane": "Đi rừng",
+    "role": "Xạ thủ",
+    "image": "heroes/elandorr.jpg"
+  },
+  {
+    "slug": "elsu",
+    "name": "Elsu",
+    "lane": "Đường Rồng",
+    "role": "Xạ thủ",
+    "image": "heroes/elsu.jpg"
+  },
+  {
+    "slug": "enzo",
+    "name": "Enzo",
+    "lane": "Đi rừng",
+    "role": "Sát thủ",
+    "image": "heroes/enzo.jpg"
+  },
+  {
+    "slug": "erin",
+    "name": "Erin",
+    "lane": "Đường Rồng",
+    "role": "Xạ thủ",
+    "image": "heroes/erin.jpg"
+  },
+  {
+    "slug": "errol",
+    "name": "Errol",
+    "lane": "Đường Tà Thần",
+    "role": "Đấu sĩ",
+    "image": "heroes/errol.jpg"
+  },
+  {
+    "slug": "evita",
+    "name": "Evita",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/evita.jpg"
+  },
+  {
+    "slug": "fennik",
+    "name": "Fennik",
+    "lane": "Đi rừng",
+    "role": "Xạ thủ",
+    "image": "heroes/fennik.jpg"
+  },
+  {
+    "slug": "florentino",
+    "name": "Florentino",
+    "lane": "Đường Tà Thần",
+    "role": "Đấu sĩ",
+    "image": "heroes/florentino.jpg"
+  },
+  {
+    "slug": "flowborn-2",
+    "name": "Flowborn",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/flowborn-2.jpg"
+  },
+  {
+    "slug": "flowborn",
+    "name": "Flowborn (Xạ thủ)",
+    "lane": "Đường Rồng",
+    "role": "Xạ thủ",
+    "image": "heroes/flowborn.jpg"
+  },
+  {
+    "slug": "gildur",
+    "name": "Gildur",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/gildur.jpg"
+  },
+  {
+    "slug": "goverra",
+    "name": "Goverra",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/goverra.jpg"
+  },
+  {
+    "slug": "grakk",
+    "name": "Grakk",
+    "lane": "Hỗ trợ",
+    "role": "Đỡ đòn",
+    "image": "heroes/grakk.png"
+  },
+  {
+    "slug": "hayate",
+    "name": "Hayate",
+    "lane": "Đường Rồng",
+    "role": "Xạ thủ",
+    "image": "heroes/hayate.jpg"
+  },
+  {
+    "slug": "heino",
+    "name": "Heino",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/heino.jpg"
+  },
+  {
+    "slug": "helen",
+    "name": "Helen",
+    "lane": "Hỗ trợ",
+    "role": "Trợ thủ",
+    "image": "heroes/helen.jpg"
+  },
+  {
+    "slug": "iggy",
+    "name": "Iggy",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/iggy.jpg"
+  },
+  {
+    "slug": "ignis",
+    "name": "Ignis",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/ignis.jpg"
+  },
+  {
+    "slug": "ilumia",
+    "name": "Ilumia",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/ilumia.jpg"
+  },
+  {
+    "slug": "ishar",
+    "name": "Ishar",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/ishar.jpg"
+  },
+  {
+    "slug": "jinna",
+    "name": "Jinna",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/jinna.jpg"
+  },
+  {
+    "slug": "kahlii",
+    "name": "Kahlii",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/kahlii.png"
+  },
+  {
+    "slug": "kaine",
+    "name": "Kaine",
+    "lane": "Đường Tà Thần",
+    "role": "Sát thủ",
+    "image": "heroes/kaine.jpg"
+  },
+  {
+    "slug": "keera",
+    "name": "Keera",
+    "lane": "Đi rừng",
+    "role": "Sát thủ",
+    "image": "heroes/keera.jpg"
+  },
+  {
+    "slug": "kilgroth",
+    "name": "Kil’Groth",
+    "lane": "Đường Tà Thần",
+    "role": "Đấu sĩ",
+    "image": "heroes/kilgroth.jpg"
+  },
+  {
+    "slug": "kriknak",
+    "name": "Kriknak",
+    "lane": "Đi rừng",
+    "role": "Sát thủ",
+    "image": "heroes/kriknak.png"
+  },
+  {
+    "slug": "krixi",
+    "name": "Krixi",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/krixi.png"
+  },
+  {
+    "slug": "krizzix",
+    "name": "Krizzix",
+    "lane": "Hỗ trợ",
+    "role": "Trợ thủ",
+    "image": "heroes/krizzix.png"
+  },
+  {
+    "slug": "lauriel",
+    "name": "Lauriel",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/lauriel.jpg"
+  },
+  {
+    "slug": "laville",
+    "name": "Laville",
+    "lane": "Đường Rồng",
+    "role": "Xạ thủ",
+    "image": "heroes/laville.jpg"
+  },
+  {
+    "slug": "liliana",
+    "name": "Liliana",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/liliana.jpg"
+  },
+  {
+    "slug": "lindis",
+    "name": "Lindis",
+    "lane": "Đường Rồng",
+    "role": "Xạ thủ",
+    "image": "heroes/lindis.jpg"
+  },
+  {
+    "slug": "lorion",
+    "name": "Lorion",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/lorion.jpg"
+  },
+  {
+    "slug": "lumburr",
+    "name": "Lumburr",
+    "lane": "Hỗ trợ",
+    "role": "Đỡ đòn",
+    "image": "heroes/lumburr.jpg"
+  },
+  {
+    "slug": "lu-bo",
+    "name": "Lữ Bố",
+    "lane": "Đường Tà Thần",
+    "role": "Đấu sĩ",
+    "image": "heroes/lu-bo.jpg"
+  },
+  {
+    "slug": "maloch",
+    "name": "Maloch",
+    "lane": "Đường Tà Thần",
+    "role": "Đấu sĩ",
+    "image": "heroes/maloch.jpg"
+  },
+  {
+    "slug": "marja",
+    "name": "Marja",
+    "lane": "Đường Tà Thần",
+    "role": "Pháp sư",
+    "image": "heroes/marja.jpg"
+  },
+  {
+    "slug": "max",
+    "name": "Max",
+    "lane": "Đường Tà Thần",
+    "role": "Đỡ đòn",
+    "image": "heroes/max.jpg"
+  },
+  {
+    "slug": "mganga",
+    "name": "Mganga",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/mganga.jpg"
+  },
+  {
+    "slug": "mina",
+    "name": "Mina",
+    "lane": "Hỗ trợ",
+    "role": "Đỡ đòn",
+    "image": "heroes/mina.png"
+  },
+  {
+    "slug": "ming",
+    "name": "Ming",
+    "lane": "Hỗ trợ",
+    "role": "Trợ thủ",
+    "image": "heroes/ming.jpg"
+  },
+  {
+    "slug": "moren",
+    "name": "Moren",
+    "lane": "Đường Rồng",
+    "role": "Xạ thủ",
+    "image": "heroes/moren.jpg"
+  },
+  {
+    "slug": "murad",
+    "name": "Murad",
+    "lane": "Đi rừng",
+    "role": "Sát thủ",
+    "image": "heroes/murad.jpg"
+  },
+  {
+    "slug": "nakroth",
+    "name": "Nakroth",
+    "lane": "Đi rừng",
+    "role": "Sát thủ",
+    "image": "heroes/nakroth.jpg"
+  },
+  {
+    "slug": "natalya",
+    "name": "Natalya",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/natalya.jpg"
+  },
+  {
+    "slug": "ngo-khong",
+    "name": "Ngộ Không",
+    "lane": "Đi rừng",
+    "role": "Sát thủ",
+    "image": "heroes/ngo-khong.jpg"
+  },
+  {
+    "slug": "omega",
+    "name": "Omega",
+    "lane": "Hỗ trợ",
+    "role": "Đỡ đòn",
+    "image": "heroes/omega.jpg"
+  },
+  {
+    "slug": "omen",
+    "name": "Omen",
+    "lane": "Đường Tà Thần",
+    "role": "Đấu sĩ",
+    "image": "heroes/omen.jpg"
+  },
+  {
+    "slug": "ormarr",
+    "name": "Ormarr",
+    "lane": "Hỗ trợ",
+    "role": "Đấu sĩ",
+    "image": "heroes/ormarr.jpg"
+  },
+  {
+    "slug": "paine",
+    "name": "Paine",
+    "lane": "Đi rừng",
+    "role": "Sát thủ",
+    "image": "heroes/paine.jpg"
+  },
+  {
+    "slug": "preyta",
+    "name": "Preyta",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/preyta.jpg"
+  },
+  {
+    "slug": "qi",
+    "name": "Qi",
+    "lane": "Đường Tà Thần",
+    "role": "Đấu sĩ",
+    "image": "heroes/qi.jpg"
+  },
+  {
+    "slug": "quillen",
+    "name": "Quillen",
+    "lane": "Đi rừng",
+    "role": "Sát thủ",
+    "image": "heroes/quillen.jpg"
+  },
+  {
+    "slug": "raz",
+    "name": "Raz",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/raz.jpg"
+  },
+  {
+    "slug": "richter",
+    "name": "Richter",
+    "lane": "Đường Tà Thần",
+    "role": "Đấu sĩ",
+    "image": "heroes/richter.jpg"
+  },
+  {
+    "slug": "rouie",
+    "name": "Rouie",
+    "lane": "Hỗ trợ",
+    "role": "Trợ thủ",
+    "image": "heroes/rouie.jpg"
+  },
+  {
+    "slug": "rourke",
+    "name": "Rourke",
+    "lane": "Đi rừng",
+    "role": "Đấu sĩ",
+    "image": "heroes/rourke.jpg"
+  },
+  {
+    "slug": "roxie",
+    "name": "Roxie",
+    "lane": "Đường Tà Thần",
+    "role": "Đấu sĩ",
+    "image": "heroes/roxie.jpg"
+  },
+  {
+    "slug": "ryoma",
+    "name": "Ryoma",
+    "lane": "Đường Tà Thần",
+    "role": "Đấu sĩ",
+    "image": "heroes/ryoma.jpg"
+  },
+  {
+    "slug": "sephera",
+    "name": "Sephera",
+    "lane": "Hỗ trợ",
+    "role": "Trợ thủ",
+    "image": "heroes/sephera.jpg"
+  },
+  {
+    "slug": "sinestrea",
+    "name": "Sinestrea",
+    "lane": "Đi rừng",
+    "role": "Sát thủ",
+    "image": "heroes/sinestrea.jpg"
+  },
+  {
+    "slug": "skud",
+    "name": "Skud",
+    "lane": "Đường Tà Thần",
+    "role": "Đấu sĩ",
+    "image": "heroes/skud.jpg"
+  },
+  {
+    "slug": "slimz",
+    "name": "Slimz",
+    "lane": "Đường Rồng",
+    "role": "Xạ thủ",
+    "image": "heroes/slimz.png"
+  },
+  {
+    "slug": "stuart",
+    "name": "Stuart",
+    "lane": "Đường Rồng",
+    "role": "Xạ thủ",
+    "image": "heroes/stuart.jpg"
+  },
+  {
+    "slug": "superman",
+    "name": "Superman",
+    "lane": "Đường Tà Thần",
+    "role": "Đấu sĩ",
+    "image": "heroes/superman.jpg"
+  },
+  {
+    "slug": "taara",
+    "name": "Taara",
+    "lane": "Đường Tà Thần",
+    "role": "Đỡ đòn",
+    "image": "heroes/taara.jpg"
+  },
+  {
+    "slug": "tachi",
+    "name": "Tachi",
+    "lane": "Đi rừng",
+    "role": "Đấu sĩ",
+    "image": "heroes/tachi.jpg"
+  },
+  {
+    "slug": "tamyn",
+    "name": "Tamyn",
+    "lane": "Đường Tà Thần",
+    "role": "Đấu sĩ",
+    "image": "heroes/tamyn.jpg"
+  },
+  {
+    "slug": "teemee",
+    "name": "TeeMee",
+    "lane": "Hỗ trợ",
+    "role": "Trợ thủ",
+    "image": "heroes/teemee.jpg"
+  },
+  {
+    "slug": "teeri",
+    "name": "Teeri",
+    "lane": "Đường Rồng",
+    "role": "Xạ thủ",
+    "image": "heroes/teeri.jpg"
+  },
+  {
+    "slug": "telannas",
+    "name": "Tel’Annas",
+    "lane": "Đường Rồng",
+    "role": "Xạ thủ",
+    "image": "heroes/telannas.jpg"
+  },
+  {
+    "slug": "thane",
+    "name": "Thane",
+    "lane": "Hỗ trợ",
+    "role": "Đỡ đòn",
+    "image": "heroes/thane.png"
+  },
+  {
+    "slug": "the-flash",
+    "name": "The Flash",
+    "lane": "Đi rừng",
+    "role": "Pháp sư",
+    "image": "heroes/the-flash.jpg"
+  },
+  {
+    "slug": "thorne",
+    "name": "Thorne",
+    "lane": "Đường Rồng",
+    "role": "Xạ thủ",
+    "image": "heroes/thorne.jpg"
+  },
+  {
+    "slug": "toro",
+    "name": "Toro",
+    "lane": "Hỗ trợ",
+    "role": "Đỡ đòn",
+    "image": "heroes/toro.jpg"
+  },
+  {
+    "slug": "trieu-van",
+    "name": "Triệu Vân",
+    "lane": "Đi rừng",
+    "role": "Đấu sĩ",
+    "image": "heroes/trieu-van.jpg"
+  },
+  {
+    "slug": "tulen",
+    "name": "Tulen",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/tulen.jpg"
+  },
+  {
+    "slug": "valhein",
+    "name": "Valhein",
+    "lane": "Đường Rồng",
+    "role": "Xạ thủ",
+    "image": "heroes/valhein.jpg"
+  },
+  {
+    "slug": "veera",
+    "name": "Veera",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/veera.jpg"
+  },
+  {
+    "slug": "veres",
+    "name": "Veres",
+    "lane": "Đường Tà Thần",
+    "role": "Đấu sĩ",
+    "image": "heroes/veres.jpg"
+  },
+  {
+    "slug": "violet",
+    "name": "Violet",
+    "lane": "Đường Rồng",
+    "role": "Xạ thủ",
+    "image": "heroes/violet.jpg"
+  },
+  {
+    "slug": "volkath",
+    "name": "Volkath",
+    "lane": "Đường Tà Thần",
+    "role": "Đấu sĩ",
+    "image": "heroes/volkath.jpg"
+  },
+  {
+    "slug": "wiro",
+    "name": "Wiro",
+    "lane": null,
+    "role": "Đỡ đòn",
+    "image": "heroes/wiro.jpg"
+  },
+  {
+    "slug": "wisp",
+    "name": "Wisp",
+    "lane": "Đường Rồng",
+    "role": "Xạ thủ",
+    "image": "heroes/wisp.jpg"
+  },
+  {
+    "slug": "wonder-woman",
+    "name": "Wonder Woman",
+    "lane": "Đi rừng",
+    "role": "Đấu sĩ",
+    "image": "heroes/wonder-woman.jpg"
+  },
+  {
+    "slug": "xeniel",
+    "name": "Xeniel",
+    "lane": "Hỗ trợ",
+    "role": "Trợ thủ",
+    "image": "heroes/xeniel.jpg"
+  },
+  {
+    "slug": "ybneth",
+    "name": "Y’bneth",
+    "lane": "Hỗ trợ",
+    "role": "Đỡ đòn",
+    "image": "heroes/ybneth.jpg"
+  },
+  {
+    "slug": "yan",
+    "name": "Yan",
+    "lane": "Đi rừng",
+    "role": "Đấu sĩ",
+    "image": "heroes/yan.jpg"
+  },
+  {
+    "slug": "yena",
+    "name": "Yena",
+    "lane": "Đường Tà Thần",
+    "role": "Đấu sĩ",
+    "image": "heroes/yena.jpg"
+  },
+  {
+    "slug": "yorn",
+    "name": "Yorn",
+    "lane": "Đường Rồng",
+    "role": "Xạ thủ",
+    "image": "heroes/yorn.jpg"
+  },
+  {
+    "slug": "yue",
+    "name": "Yue",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/yue.jpg"
+  },
+  {
+    "slug": "zata",
+    "name": "Zata",
+    "lane": "Đường giữa",
+    "role": "Pháp sư",
+    "image": "heroes/zata.jpg"
+  },
+  {
+    "slug": "zephys",
+    "name": "Zephys",
+    "lane": "Đi rừng",
+    "role": "Đấu sĩ",
+    "image": "heroes/zephys.jpg"
+  },
+  {
+    "slug": "zill",
+    "name": "Zill",
+    "lane": "Đi rừng",
+    "role": "Pháp sư",
+    "image": "heroes/zill.jpg"
+  },
+  {
+    "slug": "zip",
+    "name": "Zip",
+    "lane": "Hỗ trợ",
+    "role": "Trợ thủ",
+    "image": "heroes/zip.jpg"
+  },
+  {
+    "slug": "zuka",
+    "name": "Zuka",
+    "lane": "Đường Tà Thần",
+    "role": "Đấu sĩ",
+    "image": "heroes/zuka.jpg"
+  }
+]

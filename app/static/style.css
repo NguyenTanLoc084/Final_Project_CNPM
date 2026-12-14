@@ -603,6 +603,200 @@ th.sortable { cursor: pointer; }
 th.sortable.sort-asc::after { content: " ↑"; }
 th.sortable.sort-desc::after { content: " ↓"; }
 
+/* Ảnh đại diện tướng trên bảng thống kê */
+.hero-thumb {
+  width: 38px;
+  height: 38px;
+  border-radius: 6px;
+  object-fit: cover;
+  object-position: center top;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+/* Bảng tổng kết ván đấu 5v5 kiểu Liên Quân Mobile */
+.aov-details { display: flex; flex-direction: column; gap: 10px; }
+.aov-board {
+  background: #142038;
+  color: #f1f5f9;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #2b3c5e;
+  margin-top: 8px;
+}
+
+.aov-top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 12px 16px;
+  background: #0f192d;
+  border-bottom: 1px solid #263656;
+  gap: 12px;
+}
+.aov-side-head { display: flex; align-items: center; gap: 12px; }
+.aov-side-head.blue { justify-content: flex-end; text-align: right; }
+.aov-side-head.red { justify-content: flex-start; text-align: left; }
+.aov-team-label { font-size: 13px; color: #cbd5e1; font-weight: 500; }
+.aov-kills { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.aov-kills.blue { color: #38bdf8; }
+.aov-kills.red { color: #f87171; }
+
+.aov-center-head { text-align: center; }
+.aov-victory {
+  display: block;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #facc15;
+  line-height: 1.1;
+}
+.aov-winner-sub { font-size: 12px; color: #94a3b8; }
+
+.aov-cols { display: grid; grid-template-columns: 1fr 1fr; }
+.aov-col { display: flex; flex-direction: column; }
+.aov-col.blue { border-right: 1px solid #263656; }
+
+.aov-col-bar {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+}
+.aov-col-bar.blue { background: #1d4ed8; }
+.aov-col-bar.red { background: #991b1b; }
+
+.aov-row {
+  display: grid;
+  grid-template-columns: 82px 54px 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border-bottom: 1px solid #233352;
+  background: #172540;
+}
+.aov-col.red .aov-row { background: #231e33; }
+.aov-row:last-child { border-bottom: 0; }
+.aov-row.is-mvp { background: #1e3152; }
+.aov-col.red .aov-row.is-mvp { background: #31233b; }
+
+.aov-portrait {
+  position: relative;
+  width: 82px;
+  height: 54px;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid #3b4f78;
+  background: #0f172a;
+}
+.aov-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+.aov-portrait-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-weight: 700;
+  color: #94a3b8;
+}
+.aov-mvp {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.aov-mvp.gold { background: #f59e0b; color: #111827; }
+.aov-mvp.silver { background: #38bdf8; color: #0f172a; }
+.aov-hero-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 1px 4px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #ffffff;
+  background: rgba(10, 16, 28, 0.78);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.aov-rating {
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+  color: #e2e8f0;
+  font-variant-numeric: tabular-nums;
+}
+.aov-rating.gold { color: #facc15; }
+
+.aov-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.aov-info-top, .aov-info-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.aov-ign {
+  font-size: 13px;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.aov-kda { font-size: 13px; font-weight: 600; color: #e2e8f0; white-space: nowrap; }
+.aov-role { font-size: 11px; color: #94a3b8; }
+.aov-gold { font-size: 12px; color: #fcd34d; white-space: nowrap; }
+
+.aov-bans {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  background: #0f192d;
+  border-top: 1px solid #263656;
+  font-size: 12px;
+  color: #94a3b8;
+}
+.aov-ban-side { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.aov-ban-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px 2px 2px;
+  border-radius: 4px;
+  background: #1e293b;
+  color: #e2e8f0;
+  font-size: 11px;
+}
+.aov-ban-chip img {
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  object-fit: cover;
+  object-position: center top;
+}
+
+@media (max-width: 820px) {
+  .aov-cols { grid-template-columns: 1fr; }
+  .aov-col.blue { border-right: 0; border-bottom: 1px solid #263656; }
+  .aov-top { grid-template-columns: 1fr; text-align: center; }
+  .aov-side-head.blue, .aov-side-head.red { justify-content: center; }
+}
+
 @media (max-width: 720px) {
   .stats-row { grid-template-columns: repeat(2, 1fr); }
   .two-cols, .scoreboard { grid-template-columns: 1fr; }

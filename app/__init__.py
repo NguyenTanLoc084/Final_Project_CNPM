@@ -1,8 +1,8 @@
 """Khởi tạo ứng dụng Flask ARENA: cấu hình, blueprint, bảo mật và trang chủ."""
 
-import os, secrets, sqlite3
+import json, os, secrets, sqlite3
 from pathlib import Path
-from flask import Flask, render_template, g, Blueprint
+from flask import Flask, render_template, g, Blueprint, url_for
 from markupsafe import Markup
 from .db import get_db, query, close_db, is_mssql, ensure_mssql_database, pyodbc
 from .common import BusinessError, can, display_time, local_input
@@ -82,12 +82,45 @@ def create_app(config=None):
             csrf_token=auth.csrf_token,
         )
 
+    import re
+
+    def _norm_hero(s):
+        return re.sub(r"[^a-z0-9\u00c0-\u1ef9]", "", str(s or "").strip().lower())
+
+    catalog_path = Path(__file__).parent / "data" / "heroes_catalog.json"
+    hero_lookup = {}
+    if catalog_path.exists():
+        for item in json.loads(catalog_path.read_text(encoding="utf-8")):
+            hero_lookup[_norm_hero(item["name"])] = item
+            hero_lookup[_norm_hero(item["slug"])] = item
+    aliases = {
+        "lubu": "lữbố",
+        "wukong": "ngộkhông",
+        "zanis": "triệuvân",
+        "diaochan": "điêuthuyền",
+        "joker": "stuart",
+    }
+
+    def hero_img(name):
+        key = _norm_hero(name)
+        item = hero_lookup.get(key) or hero_lookup.get(aliases.get(key, ""))
+        if item and item.get("image"):
+            return url_for("static", filename=item["image"])
+        return ""
+
+    def hero_role(name):
+        key = _norm_hero(name)
+        item = hero_lookup.get(key) or hero_lookup.get(aliases.get(key, ""))
+        return item.get("role", "") if item else ""
+
     app.jinja_env.filters["timevn"] = display_time
     app.jinja_env.filters["localinput"] = local_input
     app.jinja_env.filters["money"] = lambda n: f"{int(n):,}".replace(",", ".") + " ₫"
     app.jinja_env.filters["team_color"] = (
         lambda name: f"team-color-{sum(ord(ch) for ch in str(name or '')) % 8}"
     )
+    app.jinja_env.filters["hero_img"] = hero_img
+    app.jinja_env.filters["hero_role"] = hero_role
     web = Blueprint("web", __name__)
 
     @web.get("/")

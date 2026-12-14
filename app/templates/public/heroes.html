@@ -55,10 +55,18 @@
       </thead>
       <tbody>
         {% for h in heroes %}
+        {% set himg = h.name|hero_img %}
         <tr data-hero-name="{{ h.name|lower }}">
           <td data-sort-val="{{ h.name }}">
-            <strong>{{ h.name }}</strong>
-            {% if not h.active %}<span class="muted">(ngừng chọn)</span>{% endif %}
+            <div class="team-cell">
+              {% if himg %}
+                <img class="hero-thumb" src="{{ himg }}" alt="{{ h.name }}" loading="lazy">
+              {% endif %}
+              <div>
+                <strong>{{ h.name }}</strong>
+                <small>{{ h.name|hero_role }}{% if not h.active %} · ngừng chọn{% endif %}</small>
+              </div>
+            </div>
           </td>
           <td class="num" data-sort-val="{{ h.picks }}">{{ h.picks }}</td>
           <td class="num" data-sort-val="{{ h.pick_rate }}">{{ '%.1f'|format(h.pick_rate) }}%</td>

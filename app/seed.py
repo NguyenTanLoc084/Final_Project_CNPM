@@ -1,6 +1,8 @@
 """Dữ liệu mẫu phục vụ chạy thử (không ghi đè dữ liệu đã có)."""
 
 from datetime import datetime, timedelta, timezone
+import json
+from pathlib import Path
 from werkzeug.security import generate_password_hash
 from .db import transaction, now, audit
 from .events import create_schedule
@@ -14,36 +16,14 @@ PERMISSIONS = {
     "student": ["team"],
 }
 
-HEROES = [
-    # 30 tướng quen thuộc đầu tiên (giữ nguyên thứ tự ID 1..30)
-    "Valhein", "Krixi", "Butterfly", "Thane", "Maloch",
-    "Violet", "Nakroth", "Alice", "Lauriel", "Yorn",
-    "Murad", "Tulen", "Florentino", "Elsu", "Hayate",
-    "Aoi", "Keera", "Kaine", "Paine", "Zuka",
-    "Aya", "Helen", "Gildur", "Grakk", "Lumburr",
-    "Liliana", "Raz", "Richter", "Omen", "Stuart",
-    # 100 tướng Liên Quân Mobile bổ sung (tổng đúng 130 tướng)
-    "Airi", "Aleister", "Allain", "Amily", "Annette",
-    "Arduin", "Arthur", "Arum", "Astrid", "Ata",
-    "Azzen'Ka", "Baldum", "Bijan", "Billow", "Biron",
-    "Bolt Baron", "Bonnie", "Bright", "Capheny", "Celica",
-    "Charlotte", "Chaugnar", "Chicha", "Cresht", "D'Arcy",
-    "Dextra", "Dirak", "Dolia", "Dyadia", "Eland'orr",
-    "Enzo", "Erin", "Errol", "Fennik", "Goverra",
-    "Heino", "Iggy", "Ignis", "Ilumia", "Ishar",
-    "Jinna", "Joker", "Kahlii", "Kil'Groth", "Kriknak",
-    "Krizzix", "Laville", "Lindis", "Lorion", "Lu Bu",
-    "Marja", "Max", "Mganga", "Mina", "Ming",
-    "Moren", "Natalya", "Omega", "Ormarr", "Preyta",
-    "Qi", "Quillen", "Rouie", "Rourke", "Roxie",
-    "Ryoma", "Sephera", "Sinestrea", "Skud", "Slimz",
-    "Superman", "Taara", "Tachi", "TeeMee", "Tel'Annas",
-    "The Flash", "Thorne", "Toro", "Veera", "Veres",
-    "Volkath", "Wiro", "Wisp", "Wonder Woman", "Wukong",
-    "Xeniel", "Yan", "Yena", "Yue", "Zanis",
-    "Zata", "Zephys", "Zill", "Zip", "Feyd",
-    "Augran", "Sima Yi", "Yao", "Milady", "Meng Ya",
-]
+def _load_hero_names():
+    path = Path(__file__).parent / "data" / "heroes_catalog.json"
+    if path.exists():
+        return [item["name"] for item in json.loads(path.read_text(encoding="utf-8"))]
+    return ["Valhein", "Krixi", "Butterfly", "Thane", "Maloch"]
+
+
+HEROES = _load_hero_names()
 
 STUDENTS_DEMO = [
     # Đội 1: HCMUE Phoenix (PHX)
