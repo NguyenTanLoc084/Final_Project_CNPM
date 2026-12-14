@@ -14,39 +14,62 @@ from .matches import save_game
 from .reports import finalize
 from .seed import seed_demo
 
-EXTRA_COLLEGES = [
-    ("Khoa học Tự nhiên", ["Hóa học K50", "Sinh học K50"]),
-    ("Kinh tế & Quản trị", ["Kinh tế K50", "Quản trị K49"]),
-    ("Ngoại ngữ", ["Ngôn ngữ Anh K50", "Ngôn ngữ Nhật K50"]),
+HCMUE_COLLEGES = [
+    # Khoa học tự nhiên & Công nghệ
+    ("Công nghệ thông tin", ["CNTT K50", "CNTT K49"]),
+    ("Toán - Tin học", ["Sư phạm Tin K50", "Sư phạm Toán K50"]),
+    ("Vật lý", ["Vật lý K50"]),
+    ("Hóa học", ["Hóa học K50"]),
+    ("Sinh học", ["Sinh học K50"]),
+    # Khoa học xã hội & Nhân văn
+    ("Ngữ Văn", ["Ngữ Văn K50"]),
+    ("Lịch sử", ["Lịch sử K50"]),
+    ("Địa lý", ["Địa lý K50"]),
+    ("Giáo dục chính trị", ["GD Chính trị K50"]),
+    # Ngoại ngữ
+    ("Tiếng Anh", ["Tiếng Anh K50"]),
+    ("Tiếng Pháp", ["Tiếng Pháp K50"]),
+    ("Tiếng Nga", ["Tiếng Nga K50"]),
+    ("Tiếng Trung", ["Tiếng Trung K50"]),
+    ("Tiếng Nhật", ["Tiếng Nhật K50"]),
+    ("Tiếng Hàn Quốc", ["Tiếng Hàn K50"]),
+    # Khoa học giáo dục & Đặc thù
+    ("Tâm lý học", ["Tâm lý học K50"]),
+    ("Khoa học Giáo dục", ["KH Giáo dục K50"]),
+    ("Giáo dục Tiểu học", ["GD Tiểu học K50"]),
+    ("Giáo dục Mầm non", ["GD Mầm non K50"]),
+    ("Giáo dục Đặc biệt", ["GD Đặc biệt K50"]),
+    ("Giáo dục Thể chất", ["GD Thể chất K50"]),
+    ("Giáo dục Quốc phòng", ["GD Quốc phòng K50"]),
 ]
 
 EXTRA_TEAMS = [
-    ("BK Cyber Dragons", "BCD"),
-    ("UIT Stormbreakers", "UIT"),
-    ("KHTN Frostbite", "FRB"),
-    ("UEH Golden Eagles", "UEH"),
-    ("SPKT Thunderbolts", "TBV"),
-    ("TDTU Crimson Fox", "CFX"),
-    ("HUTECH Shadow Owls", "SOW"),
-    ("FTU Royal Knights", "RKN"),
-    ("IU Starlight Five", "SLF"),
-    ("VLU Iron Wolves", "IWL"),
-    ("SGU Neon Vipers", "NVP"),
-    ("NLU Emerald Hawks", "EHK"),
-    ("OU Midnight Ravens", "MRV"),
-    ("HUFLIT Blaze Squad", "BLZ"),
-    ("UEL Nova Titans", "NVT"),
-    ("HCMUS Quantum Esports", "QTM"),
-    ("PTIT Solar Flare", "SLR"),
-    ("RMIT Apex Legends", "APX"),
-    ("FPTU Dragoons", "FPT"),
-    ("UEF Velvet Sharks", "VSH"),
-    ("NTTU Silver Lions", "SLN"),
-    ("HIU Obsidian Crew", "OBS"),
-    ("GHU Emerald Blades", "EBL"),
-    ("VHU Scarlet Falcons", "SCF"),
-    ("HBU Arctic Bears", "ARB"),
-    ("HCMUE Rising Stars", "RST"),
+    ("CNTT Cyber Dragons", "CIT"),
+    ("Toán - Tin Storm", "MTH"),
+    ("Vật Lý Spark", "PHY"),
+    ("Hóa Học Blaze", "CHM"),
+    ("Sinh Học Venom", "BIO"),
+    ("Ngữ Văn Ink Blades", "LIT"),
+    ("Lịch Sử Iron Guard", "HIS"),
+    ("Địa Lý Atlas Five", "GEO"),
+    ("GD Chính Trị Shield", "POL"),
+    ("Tiếng Anh Royals", "ENG"),
+    ("Tiếng Pháp Lumière", "FRA"),
+    ("Tiếng Nga Frostbite", "RUS"),
+    ("Tiếng Trung Dragons", "CHN"),
+    ("Tiếng Nhật Sakura", "JPN"),
+    ("Tiếng Hàn Seoul Five", "KOR"),
+    ("Tâm Lý Mind Breakers", "PSY"),
+    ("KH Giáo Dục Nova", "EDU"),
+    ("GD Tiểu Học Starlight", "PRI"),
+    ("GD Mầm Non Sunny", "PRE"),
+    ("GD Đặc Biệt Hearts", "SPE"),
+    ("GD Thể Chất Lions", "PED"),
+    ("GD Quốc Phòng Rangers", "DEF"),
+    ("CNTT K49 Quantum", "IT4"),
+    ("Toán - Tin K49 Vector", "MT4"),
+    ("Tiếng Anh K49 Eagles", "EN4"),
+    ("HCMUE Rising Stars", "HRS"),
 ]
 
 HO = [
@@ -160,9 +183,9 @@ def seed_large_dataset():
                 print(f"CSDL da co {existing_teams} doi tuyen; giu nguyen khong nap trung.")
                 return
 
-            # 1. Thêm Khoa & Lớp mở rộng
+            # 1. Thêm đủ 22 Khoa & Bộ môn HCMUE kèm lớp sinh hoạt
             class_ids = [r["id"] for r in db.execute("SELECT id FROM classes").fetchall()]
-            for cname, cl_list in EXTRA_COLLEGES:
+            for cname, cl_list in HCMUE_COLLEGES:
                 row = db.execute("SELECT id FROM colleges WHERE name=?", (cname,)).fetchone()
                 cid = row["id"] if row else db.execute("INSERT INTO colleges(name) VALUES(?)", (cname,)).lastrowid
                 for cl in cl_list:
@@ -287,7 +310,7 @@ def seed_large_dataset():
             # 3. Giải lớn A: Vòng tròn 12 đội (66 trận Bo3, đã hoàn tất & chốt thưởng)
             ev_rr = db.execute(
                 "INSERT INTO events(name,format,status,opens,closes,pool) VALUES(?,'roundrobin','locked',?,?,20000000)",
-                ("Giải Liên Quân Đại Học TP.HCM · Mùa Xuân", fmt(n - timedelta(days=90)), fmt(n - timedelta(days=75))),
+                ("Giải Liên Quân Các Khoa HCMUE · Mùa Xuân", fmt(n - timedelta(days=90)), fmt(n - timedelta(days=75))),
             ).lastrowid
             _enroll(ev_rr, all_teams[:12])
             for rk, amt in [(1, 8000000), (2, 5000000), (3, 3000000), (4, 1500000)]:
@@ -301,7 +324,7 @@ def seed_large_dataset():
             # 4. Giải lớn B: Loại trực tiếp 16 đội (15 trận Bo5, đã hoàn tất & chốt thưởng)
             ev_ko = db.execute(
                 "INSERT INTO events(name,format,status,opens,closes,pool) VALUES(?,'knockout','locked',?,?,30000000)",
-                ("Siêu Cúp Sinh Viên Liên Trường 2026", fmt(n - timedelta(days=60)), fmt(n - timedelta(days=48))),
+                ("Siêu Cúp Khoa - Bộ Môn HCMUE 2026", fmt(n - timedelta(days=60)), fmt(n - timedelta(days=48))),
             ).lastrowid
             _enroll(ev_ko, all_teams[12:28])
             for rk, amt in [(1, 14000000), (2, 8000000), (3, 3000000)]:
@@ -315,7 +338,7 @@ def seed_large_dataset():
             # 5. Giải lớn C: Loại trực tiếp 24 đội (23 trận + BYE, đang thi đấu ở vòng Tứ kết)
             ev_live = db.execute(
                 "INSERT INTO events(name,format,status,opens,closes,pool) VALUES(?,'knockout','locked',?,?,25000000)",
-                ("ARENA Championship · Mùa Hè 2026", fmt(n - timedelta(days=30)), fmt(n - timedelta(days=18))),
+                ("HCMUE Arena Championship · Mùa Hè 2026", fmt(n - timedelta(days=30)), fmt(n - timedelta(days=18))),
             ).lastrowid
             _enroll(ev_live, all_teams[:24])
             for rk, amt in [(1, 12000000), (2, 7000000), (3, 3000000)]:
