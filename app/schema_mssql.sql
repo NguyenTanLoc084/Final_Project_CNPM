@@ -1,4 +1,4 @@
--- Lược đồ 20 bảng SQL Server (T-SQL) cho phần mềm quản lý giải đấu ARENA.
+-- Lược đồ 21 bảng SQL Server (T-SQL) cho phần mềm quản lý giải đấu ARENA.
 -- Có thể chạy trực tiếp trong SQL Server Management Studio (SSMS) hoặc qua ứng dụng.
 -- Toàn bộ lệnh đều an toàn khi chạy lại (idempotent), không ghi đè dữ liệu sẵn có.
 

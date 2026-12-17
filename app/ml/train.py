@@ -1,6 +1,6 @@
 """Huấn luyện 2 mô hình học máy cho ARENA:
 1. Dự đoán tỷ lệ thắng trận (LogisticRegression + StandardScaler)
-2. Phát hiện bất thường chỉ số KDA/Vàng khi trọng tài nhập ván (IsolationForest)
+2. Phát hiện bất thường chỉ số KDA/Vàng khi trọng tài nhập ván (LocalOutlierFactor)
 
 Chạy: python -m app.ml.train
 """
